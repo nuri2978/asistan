@@ -34,10 +34,10 @@ jobs:
           name: asistan-debug-apk
           path: asistan-debug.apk
 
-      # Sadece main: "son" etiketli sürümü yenile.
+      # Her push'ta "son" etiketli sürümü yenile.
       # Telefondan sabit link: https://github.com/<owner>/<repo>/releases/latest/download/asistan-debug.apk
       - name: GitHub Release'e yükle
-        if: github.ref == 'refs/heads/main'
+        if: github.event_name == 'push'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
@@ -45,5 +45,5 @@ jobs:
           gh release create son asistan-debug.apk \
             --target "$GITHUB_SHA" \
             --title "Son derleme (#${{ github.run_number }})" \
-            --notes "main @ ${GITHUB_SHA::7} — otomatik debug APK. Telefona kurmak için asistan-debug.apk dosyasını indir." \
+            --notes "${GITHUB_REF_NAME} @ ${GITHUB_SHA::7} — otomatik debug APK. Telefona kurmak için asistan-debug.apk dosyasını indir." \
             --latest
