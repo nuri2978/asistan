@@ -27,3 +27,23 @@ data class Message(
     val content: String,
     val createdAt: Long = System.currentTimeMillis(),
 )
+
+/** Asistanın kullanıcı hakkında öğrendiği/kaydettiği bilgiler (sistem prompt'una eklenir). */
+@Entity
+data class Memory(
+    @PrimaryKey(autoGenerate = true) val id: Long = 0,
+    val content: String,
+    val source: String = "sohbet", // "sohbet" | "elle"
+    val createdAt: Long = System.currentTimeMillis(),
+)
+
+/** Oluşturulan raporlar (Markdown). */
+@Entity
+data class Report(
+    @PrimaryKey(autoGenerate = true) val id: Long = 0,
+    val title: String,
+    val rangeFrom: Long,
+    val rangeTo: Long,
+    val markdown: String,
+    val createdAt: Long = System.currentTimeMillis(),
+)

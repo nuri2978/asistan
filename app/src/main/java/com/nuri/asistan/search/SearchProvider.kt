@@ -42,11 +42,17 @@ class DuckDuckGoSearch : SearchProvider {
         Jsoup.parse(get(url.toString())).select("div.result").take(limit).map {
             SearchResult(
                 title = it.select("a.result__a").text(),
-                url = it.select("a.result__a").attr("href"),
+                url = cleanDdgUrl(it.select("a.result__a").attr("href")),
                 snippet = it.select(".result__snippet").text(),
             )
         }
     }
+}
+
+/** DuckDuckGo linkleri "//duckduckgo.com/l/?uddg=<gerçek adres>" biçiminde gelir. */
+private fun cleanDdgUrl(href: String): String {
+    val full = if (href.startsWith("//")) "https:$href" else href
+    return runCatching { full.toHttpUrl().queryParameter("uddg") }.getOrNull() ?: full
 }
 
 /** Wikipedia arama API'si (anahtarsız). */
@@ -66,5 +72,22 @@ class WikipediaSearch(private val lang: String = "tr") : SearchProvider {
                 Jsoup.parse(o.optString("snippet")).text(),
             )
         }
+    }
+}
+
+/** Sırayla dener; ilk boş olmayan sonucu döner (ör. DuckDuckGo bozulursa Wikipedia). */
+class FallbackSearch(private vararg val providers: SearchProvider) : SearchProvider {
+    override suspend fun search(query: String, limit: Int): List<SearchResult> {
+        var lastError: Exception? = null
+        for (p in providers) {
+            try {
+                val r = p.search(query, limit).filter { it.title.isNotBlank() }
+                if (r.isNotEmpty()) return r
+            } catch (e: Exception) {
+                lastError = e
+            }
+        }
+        lastError?.let { throw it }
+        return emptyList()
     }
 }

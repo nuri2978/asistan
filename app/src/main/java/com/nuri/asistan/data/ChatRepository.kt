@@ -31,4 +31,21 @@ class ChatRepository(private val db: AppDatabase) {
     suspend fun conversationsInRange(from: Long, to: Long) = conversations.inRange(from, to)
     suspend fun messagesInRange(conversationId: Long, from: Long, to: Long) =
         messages.listInRange(conversationId, from, to)
+
+    // --- Hafıza ---
+    fun observeMemories() = db.memories().observe()
+    suspend fun memories() = db.memories().all()
+    /** Aynı bilgi zaten kayıtlıysa tekrar eklemez. */
+    suspend fun remember(content: String, source: String = "sohbet") {
+        val c = content.trim().trimEnd('.')
+        if (c.isEmpty() || memories().any { it.content.equals(c, ignoreCase = true) }) return
+        db.memories().insert(Memory(content = c, source = source))
+    }
+    suspend fun updateMemory(id: Long, content: String) = db.memories().update(id, content)
+    suspend fun deleteMemory(id: Long) = db.memories().delete(id)
+
+    // --- Raporlar ---
+    fun observeReports() = db.reports().observe()
+    suspend fun saveReport(r: Report) = db.reports().insert(r)
+    suspend fun deleteReport(id: Long) = db.reports().delete(id)
 }

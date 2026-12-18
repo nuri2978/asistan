@@ -80,3 +80,20 @@ interface MessageDao {
     @Query("SELECT * FROM Message WHERE content LIKE '%' || :q || '%' ORDER BY createdAt DESC LIMIT :limit")
     suspend fun search(q: String, limit: Int = 50): List<Message>
 }
+
+@Dao
+interface MemoryDao {
+    @Insert suspend fun insert(m: Memory): Long
+    @Query("UPDATE Memory SET content = :content WHERE id = :id") suspend fun update(id: Long, content: String)
+    @Query("DELETE FROM Memory WHERE id = :id") suspend fun delete(id: Long)
+    @Query("SELECT * FROM Memory ORDER BY createdAt DESC") fun observe(): Flow<List<Memory>>
+    @Query("SELECT * FROM Memory ORDER BY createdAt") suspend fun all(): List<Memory>
+}
+
+@Dao
+interface ReportDao {
+    @Insert suspend fun insert(r: Report): Long
+    @Query("DELETE FROM Report WHERE id = :id") suspend fun delete(id: Long)
+    @Query("SELECT * FROM Report ORDER BY createdAt DESC") fun observe(): Flow<List<Report>>
+    @Query("SELECT * FROM Report WHERE id = :id") suspend fun get(id: Long): Report?
+}

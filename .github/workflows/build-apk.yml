@@ -13,6 +13,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          submodules: true
 
       - uses: actions/setup-java@v4
         with:
@@ -23,8 +25,18 @@ jobs:
         with:
           gradle-version: "8.11.1"
 
+      - name: Kurulu NDK ve CMake sürümlerini bul
+        id: sdk
+        run: |
+          ls "$ANDROID_HOME/ndk" "$ANDROID_HOME/cmake" || true
+          echo "ndk=$(ls "$ANDROID_HOME/ndk" | sort -V | tail -1)" >> "$GITHUB_OUTPUT"
+          echo "cmake=$(ls "$ANDROID_HOME/cmake" | sort -V | tail -1)" >> "$GITHUB_OUTPUT"
+
       - name: Debug APK derle
-        run: gradle assembleDebug --stacktrace
+        run: >
+          gradle assembleDebug --stacktrace
+          -PndkVersion=${{ steps.sdk.outputs.ndk }}
+          -PcmakeVersion=${{ steps.sdk.outputs.cmake }}
 
       - name: APK'yı sabit isimle kopyala
         run: cp app/build/outputs/apk/debug/*.apk asistan-debug.apk

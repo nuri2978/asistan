@@ -13,9 +13,29 @@ android {
         applicationId = "com.nuri.asistan"
         minSdk = 29
         targetSdk = 35
-        versionCode = 1
-        versionName = "0.1.0"
+        versionCode = 2
+        versionName = "0.2.0"
         ndk { abiFilters += listOf("arm64-v8a") }
+        externalNativeBuild {
+            cmake {
+                arguments += listOf("-DANDROID_STL=c++_shared", "-DCMAKE_BUILD_TYPE=Release")
+            }
+        }
+    }
+
+    // CI, runner'da kurulu NDK sürümünü -PndkVersion=... ile verir
+    providers.gradleProperty("ndkVersion").orNull?.let { ndkVersion = it }
+
+    externalNativeBuild {
+        cmake {
+            path("src/main/cpp/CMakeLists.txt")
+            version = providers.gradleProperty("cmakeVersion").orNull ?: "3.22.1"
+        }
+    }
+
+    // ggml CPU varyantları dosya sisteminden yüklendiği için .so'lar APK'dan çıkarılmalı
+    packaging {
+        jniLibs { useLegacyPackaging = true }
     }
 
     buildTypes {
@@ -39,6 +59,7 @@ dependencies {
     implementation("androidx.lifecycle:lifecycle-viewmodel-compose:2.8.7")
     implementation("androidx.compose.ui:ui")
     implementation("androidx.compose.material3:material3")
+    implementation("androidx.compose.material:material-icons-core")
 
     // Veritabanı
     implementation("androidx.room:room-runtime:2.6.1")
