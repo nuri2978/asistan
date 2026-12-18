@@ -151,10 +151,13 @@ class ChatViewModel(app: Application) : AndroidViewModel(app) {
             try {
                 _activity.value = "Model hazırlanıyor…"
                 ensureModelLoaded()
-                val router = ToolRouter(graph.searchProvider())
+                val router = graph.toolRouter()
 
-                if (_forceWeb.value && router.enabled) {
-                    search(router, convId, input)
+                // Güncel bilgi isteyen sorularda modelin karar vermesini beklemeden önce ara
+                var searched = false
+                if (router.enabled && (_forceWeb.value || ToolRouter.needsFreshInfo(input))) {
+                    search(router, convId, ToolRouter.datedQuery(input), fresh = true)
+                    searched = true
                 }
 
                 var rounds = 0
@@ -164,7 +167,9 @@ class ChatViewModel(app: Application) : AndroidViewModel(app) {
                     partial = ""
                     val prompt = buildPrompt(router, repo.history(convId), repo.memories().map { it.content })
                     val s = settings.value
-                    engine.chat(prompt, GenParams(s.maxTokens, s.temperature)).collect { piece ->
+                    // Arama sonucu varken uydurmayı azaltmak için sıcaklığı düşür
+                    val temp = if (searched) minOf(s.temperature, 0.3f) else s.temperature
+                    engine.chat(prompt, GenParams(s.maxTokens, temp)).collect { piece ->
                         partial += piece
                         _activity.value = null
                         _streaming.value = ToolRouter.cleanForDisplay(partial)
@@ -176,7 +181,8 @@ class ChatViewModel(app: Application) : AndroidViewModel(app) {
                         repo.addMessage(convId, "assistant", "<tool>search: $query</tool>")
                         partial = ""
                         _streaming.value = null
-                        search(router, convId, query)
+                        search(router, convId, ToolRouter.datedQuery(query))
+                        searched = true
                         continue
                     }
                     ToolRouter.findMemories(partial).forEach { repo.remember(it) }
@@ -197,15 +203,18 @@ class ChatViewModel(app: Application) : AndroidViewModel(app) {
         }
     }
 
-    private suspend fun search(router: ToolRouter, convId: Long, query: String) {
+    private suspend fun search(router: ToolRouter, convId: Long, query: String, fresh: Boolean = ToolRouter.needsFreshInfo(query)) {
         _activity.value = "🔎 Aranıyor: $query"
+        var error: String? = null
         val results = try {
-            router.runSearch(query)
+            router.runSearch(query, fresh)
+        } catch (e: CancellationException) {
+            throw e
         } catch (e: Exception) {
-            _error.value = "Arama başarısız: ${e.message}"
+            error = e.message ?: e.javaClass.simpleName
             emptyList()
         }
-        repo.addMessage(convId, "tool", ToolRouter.formatResults(query, results))
+        repo.addMessage(convId, "tool", ToolRouter.formatResults(query, results, error))
     }
 
     private suspend fun saveAnswer(convId: Long, raw: String, stopped: Boolean = false) {

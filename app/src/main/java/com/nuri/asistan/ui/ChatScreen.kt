@@ -17,6 +17,7 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -53,7 +54,7 @@ fun ChatScreen(
     val listState = rememberLazyListState()
     val busy = streaming != null || activity != null
 
-    val visible = messages.filter { it.role != "tool" }
+    val visible = messages
     LaunchedEffect(visible.size, streaming?.length) {
         val count = visible.size + (if (streaming != null || activity != null) 1 else 0)
         if (count > 0) listState.animateScrollToItem(count - 1)
@@ -234,8 +235,45 @@ fun ChatScreen(
 
 private val TOOL_CALL = Regex("<tool>\\s*search\\s*:\\s*(.+?)\\s*</tool>", RegexOption.DOT_MATCHES_ALL)
 
+private data class Source(val n: String, val title: String, val url: String)
+
+private val SOURCE = Regex("^\\[(\\d+)] (.+)\\n(https?://\\S+)", RegexOption.MULTILINE)
+
+/** Web arama sonuçları: dokununca kaynak listesi açılır, linke dokununca tarayıcıda açılır. */
+@Composable
+private fun SourcesCard(content: String) {
+    var open by remember { mutableStateOf(false) }
+    val uriHandler = LocalUriHandler.current
+    val sources = remember(content) { SOURCE.findAll(content).map { Source(it.groupValues[1], it.groupValues[2], it.groupValues[3]) }.toList() }
+    val query = remember(content) { Regex("Sorgu: (.+)").find(content)?.groupValues?.get(1) }
+    val error = remember(content) { Regex("Arama hatası: (.+)").find(content)?.groupValues?.get(1) }
+    OutlinedCard(Modifier.fillMaxWidth().clickable { open = !open }) {
+        Column(Modifier.padding(10.dp)) {
+            Text(
+                when {
+                    error != null && sources.isEmpty() -> "⚠ Arama başarısız: $error"
+                    sources.isEmpty() -> "🔎 \"$query\" için sonuç bulunamadı"
+                    else -> "🌐 ${sources.size} kaynak · \"$query\" ${if (open) "▲" else "▼"}"
+                },
+                style = MaterialTheme.typography.bodySmall,
+                color = if (error != null && sources.isEmpty()) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            if (open) {
+                sources.forEach { src ->
+                    Column(Modifier.fillMaxWidth().clickable { runCatching { uriHandler.openUri(src.url) } }.padding(top = 6.dp)) {
+                        Text("[${src.n}] ${src.title}", style = MaterialTheme.typography.bodySmall, fontWeight = FontWeight.Medium)
+                        Text(src.url, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.primary,
+                            maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    }
+                }
+            }
+        }
+    }
+}
+
 @Composable
 private fun MessageBubble(m: Message) {
+    if (m.role == "tool") { SourcesCard(m.content); return }
     val call = if (m.role == "assistant") TOOL_CALL.find(m.content) else null
     if (call != null) {
         Text(

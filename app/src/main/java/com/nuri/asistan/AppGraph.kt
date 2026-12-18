@@ -21,13 +21,17 @@ class AppGraph(context: Context) {
     val models = ModelManager(context)
     val engine: LlmEngine by lazy { LlamaCppEngine(context) }
 
-    fun searchProvider(): SearchProvider? {
+    fun toolRouter() = com.nuri.asistan.llm.ToolRouter(searchProvider(fresh = false), searchProvider(fresh = true))
+
+    /** fresh = güncel bilgi (maç, fiyat, haber): Wikipedia'ya düşmez, çünkü orada güncel olay yok. */
+    fun searchProvider(fresh: Boolean = false): SearchProvider? {
         val s = settings.value
         return when (s.searchMode) {
             SearchMode.OFF -> null
             SearchMode.WIKIPEDIA -> WikipediaSearch()
-            SearchMode.DUCKDUCKGO -> FallbackSearch(DuckDuckGoSearch(), WikipediaSearch())
-            SearchMode.SEARXNG -> FallbackSearch(SearxngSearch(s.searxngUrl), DuckDuckGoSearch(), WikipediaSearch())
+            SearchMode.DUCKDUCKGO -> if (fresh) DuckDuckGoSearch() else FallbackSearch(DuckDuckGoSearch(), WikipediaSearch())
+            SearchMode.SEARXNG -> if (fresh) FallbackSearch(SearxngSearch(s.searxngUrl), DuckDuckGoSearch())
+                else FallbackSearch(SearxngSearch(s.searxngUrl), DuckDuckGoSearch(), WikipediaSearch())
         }
     }
 
