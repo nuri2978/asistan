@@ -148,7 +148,7 @@ object PageReader {
         val doc = Jsoup.parse(get(url).take(800_000), url)
         doc.select("script, style, nav, footer, header, aside, form, noscript, iframe").remove()
         val blocks = doc.select("p, li, td, th, h1, h2, h3, time, span.date, div.match, div.fixture")
-            .map { it.ownText().ifBlank { it.text() }.trim() }
+            .map { it.text().trim() }
             .filter { it.length in 15..600 }
             .distinct()
         val scored = blocks.mapIndexed { idx, b ->
