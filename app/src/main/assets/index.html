@@ -37,6 +37,8 @@
       --c-kredi-soft: rgba(244, 63, 94, 0.14);
       --c-taksit: #8b5cf6;
       --c-taksit-soft: rgba(139, 92, 246, 0.14);
+      --c-kart: #6366f1;
+      --c-kart-soft: rgba(99, 102, 241, 0.14);
       --c-diger: #10b981;
       --c-diger-soft: rgba(16, 185, 129, 0.14);
 
@@ -456,7 +458,7 @@
 
     .hero-breakdown {
       display: grid;
-      grid-template-columns: repeat(3, 1fr);
+      grid-template-columns: repeat(4, 1fr);
       gap: 6px;
       font-size: 11px;
     }
@@ -839,9 +841,9 @@
       right: 0;
       background: var(--bg-card);
       border-top: 1px solid var(--border);
-      padding: 6px 8px 6px;
+      padding: 6px 4px 6px;
       display: grid;
-      grid-template-columns: repeat(5, 1fr);
+      grid-template-columns: repeat(6, 1fr);
       z-index: 25;
     }
     .stage.fullscreen .bottom-nav { padding-bottom: 10px; }
@@ -862,6 +864,9 @@
       transition: color 0.15s;
     }
     .nav-btn.active { color: var(--accent); }
+    .nav-btn { font-size: 9.5px; min-width: 0; }
+    .acc-chip { display:inline-block; font-size:10px; font-weight:800; padding:2px 8px; border-radius:999px; background:var(--c-kart-soft); color:var(--c-kart); }
+    .acc-chip.debit { background:var(--c-diger-soft); color:var(--c-diger); }
 
     .home-indicator {
       position: relative;
@@ -1168,6 +1173,10 @@
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>
           <span>Taksitler</span>
         </button>
+        <button class="nav-btn" data-tab="kartlar">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/><line x1="6" y1="15" x2="10" y2="15"/></svg>
+          <span>Kartlar</span>
+        </button>
         <button class="nav-btn" data-tab="krediler">
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18"/><path d="M5 21V7l7-4 7 4v14"/><path d="M9 11h6"/><path d="M9 15h6"/></svg>
           <span>Krediler</span>
@@ -1227,7 +1236,8 @@
         dogalgaz: { label: "Doğalgaz", color: "#f97316", soft: "rgba(249,115,22,0.14)" },
         internet: { label: "İnternet/Diğer", color: "#10b981", soft: "rgba(16,185,129,0.14)" },
         kredi: { label: "Kredi", color: "#f43f5e", soft: "rgba(244,63,94,0.14)" },
-        taksit: { label: "Taksit", color: "#8b5cf6", soft: "rgba(139,92,246,0.14)" }
+        taksit: { label: "Taksit", color: "#8b5cf6", soft: "rgba(139,92,246,0.14)" },
+        kart: { label: "Kart Ekstresi", color: "#6366f1", soft: "rgba(99,102,241,0.14)" }
       };
 
       const num = (v, fallback = 0) => {
@@ -1312,6 +1322,7 @@
             return `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"/></svg>`;
           case "internet":
             return `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.55a11 11 0 0 1 14.08 0"/><path d="M1.42 9a16 16 0 0 1 21.16 0"/><path d="M8.53 16.11a6 6 0 0 1 6.95 0"/><line x1="12" y1="20" x2="12.01" y2="20"/></svg>`;
+          case "kart":
           case "taksit":
             return `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>`;
           case "kredi":
@@ -1452,6 +1463,13 @@
               // 2026-09 .. 2027-08 -> Ağustos 2027'de biter
             }
           ],
+          accounts: [
+            { id: "a_1", kind: "credit", bank: "Ziraat Bankası", name: "Bonus Card", last4: "4821", limit: 60000, debt: 24300,
+              statementDay: 15, dueDay: 25, statementAmount: 6200, statementYM: "2026-12", statementPaid: false },
+            { id: "a_2", kind: "credit", bank: "Akbank", name: "Axess Card", last4: "7733", limit: 40000, debt: 9800,
+              statementDay: 8, dueDay: 18, statementAmount: 2400, statementYM: "2026-12", statementPaid: true },
+            { id: "a_3", kind: "debit", bank: "Garanti BBVA", name: "Maaş Hesabı", last4: "1190", balance: 18450.75 }
+          ],
           loans: [
             {
               id: "k_1", title: "İhtiyaç Kredisi", kind: "İhtiyaç", bank: "Garanti BBVA",
@@ -1490,6 +1508,7 @@
           if (raw) {
             const parsed = JSON.parse(raw);
             if (parsed && Array.isArray(parsed.bills) && Array.isArray(parsed.installments) && Array.isArray(parsed.loans)) {
+              if (!Array.isArray(parsed.accounts)) parsed.accounts = [];
               return parsed;
             }
           }
@@ -1593,7 +1612,7 @@
 
       function getMonthSummary(ym, forceEstimate = false) {
         const items = [];
-        let billsTotal = 0, installmentsTotal = 0, loansTotal = 0, paidTotal = 0;
+        let billsTotal = 0, installmentsTotal = 0, loansTotal = 0, cardsTotal = 0, paidTotal = 0;
 
         // Faturalar
         const realBills = state.bills.filter(b => b.period === ym);
@@ -1665,10 +1684,24 @@
           }
         });
 
+        // Kredi kartı ekstreleri
+        (state.accounts || []).forEach(acc => {
+          if (acc.kind === "credit" && acc.statementYM === ym && num(acc.statementAmount) > 0) {
+            const amt = num(acc.statementAmount);
+            cardsTotal += amt;
+            if (acc.statementPaid) paidTotal += amt;
+            items.push({
+              kind: "card", id: acc.id, type: "kart", title: `${acc.name} Ekstresi`,
+              sub: `${acc.bank}${acc.last4 ? " •••• " + acc.last4 : ""}`,
+              dueDate: dateStrFromYM(ym, acc.dueDay), amount: amt, paid: !!acc.statementPaid, estimated: false
+            });
+          }
+        });
+
         items.sort((a, b) => a.dueDate.localeCompare(b.dueDate));
-        const total = billsTotal + installmentsTotal + loansTotal;
+        const total = billsTotal + installmentsTotal + loansTotal + cardsTotal;
         return {
-          ym, total, billsTotal, installmentsTotal, loansTotal,
+          ym, total, billsTotal, installmentsTotal, loansTotal, cardsTotal,
           paidTotal, remaining: Math.max(0, total - paidTotal), items
         };
       }
@@ -1730,6 +1763,7 @@
           ozet: "Özet",
           faturalar: "Faturalar",
           taksitler: "Taksitler",
+          kartlar: "Kartlar & Hesaplar",
           krediler: "Krediler",
           plan: "Plan & Takvim"
         };
@@ -1742,6 +1776,7 @@
         if (ui.tab === "ozet") content.innerHTML = renderOzet();
         else if (ui.tab === "faturalar") content.innerHTML = renderFaturalar();
         else if (ui.tab === "taksitler") content.innerHTML = renderTaksitler();
+        else if (ui.tab === "kartlar") content.innerHTML = renderKartlar();
         else if (ui.tab === "krediler") content.innerHTML = renderKrediler();
         else if (ui.tab === "plan") content.innerHTML = renderPlan();
 
@@ -1760,6 +1795,7 @@
         const wKredi = (next.loansTotal / nextSafeTotal) * 100;
         const wTaksit = (next.installmentsTotal / nextSafeTotal) * 100;
         const wFatura = (next.billsTotal / nextSafeTotal) * 100;
+        const wKart = (next.cardsTotal / nextSafeTotal) * 100;
 
         // 7 Aylık Trend (geçmiş 3 + aktif + gelecek 3)
         const trendMonths = [-3, -2, -1, 0, 1, 2, 3].map(d => getMonthSummary(addMonths(ui.activeMonth, d), d > 0));
@@ -1776,9 +1812,11 @@
           const hK = (t.loansTotal / maxTrend) * chartH;
           const hT = (t.installmentsTotal / maxTrend) * chartH;
           const hF = (t.billsTotal / maxTrend) * chartH;
+          const hC = (t.cardsTotal / maxTrend) * chartH;
           const yF = svgH - padB - hF;
           const yT = yF - hT;
           const yK = yT - hK;
+          const yC = yK - hC;
           const isSel = t.ym === selectedTrend.ym;
           return `
             <g class="trend-bar" data-ym="${t.ym}" style="cursor:pointer;">
@@ -1786,6 +1824,7 @@
               <rect x="${x}" y="${yF}" width="${barW}" height="${Math.max(0, hF)}" rx="3" fill="${CAT_META.elektrik.color}" />
               <rect x="${x}" y="${yT}" width="${barW}" height="${Math.max(0, hT)}" rx="3" fill="${CAT_META.taksit.color}" />
               <rect x="${x}" y="${yK}" width="${barW}" height="${Math.max(0, hK)}" rx="3" fill="${CAT_META.kredi.color}" />
+              <rect x="${x}" y="${yC}" width="${barW}" height="${Math.max(0, hC)}" rx="3" fill="${CAT_META.kart.color}" />
               <text x="${x + barW / 2}" y="${svgH - 6}" text-anchor="middle" font-size="9.5" font-weight="${isSel ? "800" : "600"}" fill="${isSel ? "var(--accent)" : "var(--text-muted)"}">${formatYMShort(t.ym)}</text>
             </g>`;
         }).join("");
@@ -1806,11 +1845,13 @@
               <div style="width:${wKredi}%;background:${CAT_META.kredi.color};"></div>
               <div style="width:${wTaksit}%;background:${CAT_META.taksit.color};"></div>
               <div style="width:${wFatura}%;background:${CAT_META.elektrik.color};"></div>
+              <div style="width:${wKart}%;background:${CAT_META.kart.color};"></div>
             </div>
             <div class="hero-breakdown">
               <div class="hero-bd-item"><span>Krediler</span><strong>${fmtTLShort(next.loansTotal)}</strong></div>
               <div class="hero-bd-item"><span>Taksitler</span><strong>${fmtTLShort(next.installmentsTotal)}</strong></div>
               <div class="hero-bd-item"><span>Faturalar</span><strong>${fmtTLShort(next.billsTotal)}</strong></div>
+              <div class="hero-bd-item"><span>Kartlar</span><strong>${fmtTLShort(next.cardsTotal)}</strong></div>
             </div>
           </div>
 
@@ -1836,7 +1877,7 @@
             </div>
             <div class="chart-tooltip">
               <strong>${formatYM(selectedTrend.ym)}: ${fmtTL(selectedTrend.total)}</strong>
-              <span style="color:var(--text-muted);">K: ${fmtTLShort(selectedTrend.loansTotal)} • T: ${fmtTLShort(selectedTrend.installmentsTotal)} • F: ${fmtTLShort(selectedTrend.billsTotal)}</span>
+              <span style="color:var(--text-muted);">K: ${fmtTLShort(selectedTrend.loansTotal)} • T: ${fmtTLShort(selectedTrend.installmentsTotal)} • F: ${fmtTLShort(selectedTrend.billsTotal)} • Kart: ${fmtTLShort(selectedTrend.cardsTotal)}</span>
             </div>
             <div class="chart-box">
               <svg viewBox="0 0 ${svgW} ${svgH}" width="100%" height="148">${barsSvg}</svg>
@@ -1844,6 +1885,7 @@
             <div class="legend-row">
               <span class="legend-item"><span class="legend-dot" style="background:${CAT_META.kredi.color}"></span>Kredi</span>
               <span class="legend-item"><span class="legend-dot" style="background:${CAT_META.taksit.color}"></span>Taksit</span>
+              <span class="legend-item"><span class="legend-dot" style="background:${CAT_META.kart.color}"></span>Kart</span>
               <span class="legend-item"><span class="legend-dot" style="background:${CAT_META.elektrik.color}"></span>Fatura</span>
             </div>
           </div>
@@ -2073,6 +2115,159 @@
         `;
       }
 
+
+      /* --- KARTLAR & HESAPLAR SEKMESİ --- */
+      function renderKartlar() {
+        const accs = state.accounts || [];
+        const credits = accs.filter(a => a.kind === "credit");
+        const debits = accs.filter(a => a.kind === "debit");
+        const totalLimit = credits.reduce((s, a) => s + num(a.limit), 0);
+        const totalDebt = credits.reduce((s, a) => s + num(a.debt), 0);
+        const totalBalance = debits.reduce((s, a) => s + num(a.balance), 0);
+
+        const instOf = (a) => state.installments.filter(i =>
+          getInstallmentMonthsRemaining(i) > 0 && String(i.card || "").trim().toLowerCase() === String(a.name || "").trim().toLowerCase());
+
+        const creditCard = (a) => {
+          const limit = num(a.limit), debt = num(a.debt);
+          const pct = limit > 0 ? Math.min(100, Math.round((debt / limit) * 100)) : 0;
+          const barColor = pct >= 90 ? "var(--danger)" : pct >= 70 ? "var(--warning)" : "var(--c-kart)";
+          const insts = instOf(a);
+          const instRem = insts.reduce((s, i) => s + getInstallmentMonthsRemaining(i) * num(i.monthlyAmount), 0);
+          const hasStmt = num(a.statementAmount) > 0 && a.statementYM;
+          const due = hasStmt ? dateStrFromYM(a.statementYM, a.dueDay) : "";
+          return `
+            <div class="card">
+              <div class="card-header" style="margin-bottom:6px;">
+                <div>
+                  <div style="font-size:14px;font-weight:800;">${esc(a.name)} ${a.last4 ? `<span style="color:var(--text-muted);font-weight:600;">•••• ${esc(a.last4)}</span>` : ""}</div>
+                  <div class="card-sub">${esc(a.bank)} <span class="acc-chip">Kredi Kartı</span></div>
+                </div>
+                <div style="text-align:right;">
+                  <div style="font-size:15px;font-weight:800;color:var(--c-kart);">${fmtTL(debt)}</div>
+                  <div class="card-sub">Güncel borç</div>
+                </div>
+              </div>
+              <div class="progress-track" style="margin:8px 0;"><div class="progress-fill" style="width:${pct}%;background:${barColor};"></div></div>
+              <div style="display:flex;justify-content:space-between;font-size:11px;color:var(--text-muted);margin-bottom:8px;">
+                <span>Limit: <strong>${fmtTLShort(limit)}</strong></span>
+                <span>Kullanılabilir: <strong>${fmtTLShort(Math.max(0, limit - debt))}</strong> (%${pct} dolu)</span>
+              </div>
+              <div class="detail-kv"><span>Hesap kesim / son ödeme günü</span><strong>Ayın ${esc(a.statementDay)}. / ${esc(a.dueDay)}. günü</strong></div>
+              ${hasStmt ? `<div class="detail-kv"><span>Ekstre (${formatYM(a.statementYM)})</span><strong>${fmtTL(a.statementAmount)} ${getStatusBadge({ paid: !!a.statementPaid, estimated: false, dueDate: due })}</strong></div>` : `<div class="detail-kv"><span>Ekstre</span><strong>Girilmedi</strong></div>`}
+              ${insts.length ? `<div class="detail-kv"><span>Bu karttaki taksitler (${insts.length})</span><strong>Kalan ${fmtTLShort(instRem)}</strong></div>` : ""}
+              <div style="display:flex;gap:6px;margin-top:10px;">
+                ${hasStmt ? `<button class="btn btn-sm ${a.statementPaid ? "btn-secondary" : "btn-primary"}" style="flex:1;" data-toggle-pay="card:${a.id}:${a.statementYM}">${a.statementPaid ? "Ödendi ✓" : "Ekstre Ödendi İşaretle"}</button>` : ""}
+                <button class="btn btn-sm btn-secondary" data-edit-acc="${a.id}">Düzenle</button>
+                <button class="btn btn-sm btn-danger" data-del-acc="${a.id}">Sil</button>
+              </div>
+            </div>`;
+        };
+
+        const debitCard = (a) => `
+          <div class="card">
+            <div class="card-header" style="margin-bottom:6px;">
+              <div>
+                <div style="font-size:14px;font-weight:800;">${esc(a.name)} ${a.last4 ? `<span style="color:var(--text-muted);font-weight:600;">•••• ${esc(a.last4)}</span>` : ""}</div>
+                <div class="card-sub">${esc(a.bank)} <span class="acc-chip debit">Banka Kartı</span></div>
+              </div>
+              <div style="text-align:right;">
+                <div style="font-size:15px;font-weight:800;color:var(--c-diger);">${fmtTL(a.balance)}</div>
+                <div class="card-sub">Bakiye</div>
+              </div>
+            </div>
+            <div style="display:flex;gap:6px;margin-top:8px;">
+              <button class="btn btn-sm btn-secondary" style="flex:1;" data-edit-acc="${a.id}">Düzenle / Bakiye Güncelle</button>
+              <button class="btn btn-sm btn-danger" data-del-acc="${a.id}">Sil</button>
+            </div>
+          </div>`;
+
+        return `
+          <div class="card">
+            <div class="stats-grid-2">
+              <div class="mini-stat"><div class="label">Toplam Bakiye</div><div class="val" style="color:var(--c-diger);">${fmtTLShort(totalBalance)}</div></div>
+              <div class="mini-stat"><div class="label">Toplam Kart Borcu</div><div class="val" style="color:var(--c-kart);">${fmtTLShort(totalDebt)}</div></div>
+              <div class="mini-stat"><div class="label">Toplam Limit</div><div class="val">${fmtTLShort(totalLimit)}</div></div>
+              <div class="mini-stat"><div class="label">Kullanılabilir Limit</div><div class="val">${fmtTLShort(Math.max(0, totalLimit - totalDebt))}</div></div>
+            </div>
+            <div style="display:flex;gap:6px;">
+              <button class="btn btn-primary" style="flex:1;" data-add-acc="credit">${getIcon("plus", 16)} Kredi Kartı</button>
+              <button class="btn btn-secondary" style="flex:1;" data-add-acc="debit">${getIcon("plus", 16)} Banka Kartı</button>
+            </div>
+          </div>
+          ${accs.length === 0 ? `<div class="empty-state">Henüz kart veya hesap eklemediniz.</div>` : ""}
+          ${credits.length ? `<h3 class="card-title" style="margin:6px 4px;">Kredi Kartları</h3>${credits.map(creditCard).join("")}` : ""}
+          ${debits.length ? `<h3 class="card-title" style="margin:6px 4px;">Banka Kartları / Hesaplar</h3>${debits.map(debitCard).join("")}` : ""}
+        `;
+      }
+
+      /* =====================================================
+         KART / HESAP FORMU
+         ===================================================== */
+      function openAccountForm(kind, existing = null) {
+        const isEdit = !!existing;
+        const isCredit = kind === "credit";
+        const a = existing || (isCredit
+          ? { bank: "", name: "", last4: "", limit: 50000, debt: 0, statementDay: 15, dueDay: 25, statementAmount: 0, statementYM: ui.activeMonth, statementPaid: false }
+          : { bank: "", name: "", last4: "", balance: 0 });
+        openSheet(`${isEdit ? "Düzenle" : "Yeni"}: ${isCredit ? "Kredi Kartı" : "Banka Kartı / Hesap"}`, `
+          <div class="form-row">
+            <div class="form-group"><label class="form-label">Banka</label><input class="form-input" id="af_bank" value="${esc(a.bank)}" placeholder="Örn: Ziraat Bankası" /></div>
+            <div class="form-group"><label class="form-label">${isCredit ? "Kart Adı" : "Hesap / Kart Adı"}</label><input class="form-input" id="af_name" value="${esc(a.name)}" placeholder="${isCredit ? "Örn: Bonus Card" : "Örn: Maaş Hesabı"}" /></div>
+          </div>
+          <div class="form-group"><label class="form-label">Son 4 Hane (isteğe bağlı)</label><input class="form-input" id="af_last4" maxlength="4" inputmode="numeric" value="${esc(a.last4)}" /></div>
+          ${isCredit ? `
+            <div class="form-row">
+              <div class="form-group"><label class="form-label">Kart Limiti (₺)</label><input class="form-input" type="number" id="af_limit" value="${esc(a.limit)}" /></div>
+              <div class="form-group"><label class="form-label">Güncel Borç (₺)</label><input class="form-input" type="number" id="af_debt" value="${esc(a.debt)}" /></div>
+            </div>
+            <div class="form-row">
+              <div class="form-group"><label class="form-label">Hesap Kesim Günü</label><input class="form-input" type="number" min="1" max="31" id="af_sday" value="${esc(a.statementDay)}" /></div>
+              <div class="form-group"><label class="form-label">Son Ödeme Günü</label><input class="form-input" type="number" min="1" max="31" id="af_dday" value="${esc(a.dueDay)}" /></div>
+            </div>
+            <div class="form-row">
+              <div class="form-group"><label class="form-label">Ekstre Tutarı (₺)</label><input class="form-input" type="number" id="af_stmt" value="${esc(a.statementAmount)}" /></div>
+              <div class="form-group"><label class="form-label">Ekstre Son Ödeme Ayı</label><input class="form-input" type="month" id="af_sym" value="${esc(a.statementYM)}" /></div>
+            </div>
+            <div class="info-banner">Ekstre tutarı girerseniz o ayın ödeme planına ve özetine otomatik eklenir. Tutarı her ay güncelleyin.</div>
+          ` : `
+            <div class="form-group"><label class="form-label">Bakiye (₺)</label><input class="form-input" type="number" id="af_balance" value="${esc(a.balance)}" /></div>
+          `}
+        `, `
+          <button class="btn btn-secondary" style="flex:1;" id="af_cancel">İptal</button>
+          <button class="btn btn-primary" style="flex:2;" id="af_save">Kaydet</button>
+        `);
+        document.getElementById("af_cancel").onclick = closeSheet;
+        document.getElementById("af_save").onclick = () => {
+          const v = (id) => document.getElementById(id).value;
+          const day = (id, d) => Math.max(1, Math.min(31, Math.round(num(v(id), d))));
+          const rec = {
+            id: isEdit ? existing.id : uid("a"), kind,
+            bank: v("af_bank").trim() || "Banka",
+            name: v("af_name").trim() || (isCredit ? "Kredi Kartı" : "Banka Hesabı"),
+            last4: v("af_last4").replace(/\D/g, "").slice(0, 4)
+          };
+          if (isCredit) {
+            Object.assign(rec, {
+              limit: Math.max(0, num(v("af_limit"))), debt: Math.max(0, num(v("af_debt"))),
+              statementDay: day("af_sday", 15), dueDay: day("af_dday", 25),
+              statementAmount: Math.max(0, num(v("af_stmt"))), statementYM: v("af_sym") || ui.activeMonth,
+              statementPaid: isEdit && existing.statementYM === (v("af_sym") || ui.activeMonth) && num(existing.statementAmount) === num(v("af_stmt")) ? !!existing.statementPaid : false
+            });
+          } else {
+            rec.balance = num(v("af_balance"));
+          }
+          state.accounts = state.accounts || [];
+          if (isEdit) {
+            const idx = state.accounts.findIndex(x => x.id === existing.id);
+            if (idx >= 0) state.accounts[idx] = rec;
+          } else {
+            state.accounts.push(rec);
+          }
+          state.isDemo = false; saveState(); closeSheet(); showToast("Kaydedildi"); render();
+        };
+      }
+
       /* --- 4. KREDİLER SEKMESİ --- */
       function renderKrediler() {
         const totalRem = state.loans.reduce((s, l) => s + getLoanRemainingDebt(l), 0);
@@ -2195,6 +2390,7 @@
               <div class="hero-bd-item"><span>Krediler</span><strong>${fmtTLShort(pSum.loansTotal)}</strong></div>
               <div class="hero-bd-item"><span>Taksitler</span><strong>${fmtTLShort(pSum.installmentsTotal)}</strong></div>
               <div class="hero-bd-item"><span>Faturalar</span><strong>${fmtTLShort(pSum.billsTotal)}</strong></div>
+              <div class="hero-bd-item"><span>Kartlar</span><strong>${fmtTLShort(pSum.cardsTotal)}</strong></div>
             </div>
           </div>
 
@@ -2824,7 +3020,7 @@
         document.getElementById("st_import").onclick = () => document.getElementById("importFileInput").click();
         document.getElementById("st_demo").onclick = () => { state = createDemoData(); saveState(); closeSheet(); showToast("Demo veriler yüklendi"); render(); };
         document.getElementById("st_clear").onclick = () => {
-          state = { isDemo: false, settings: state.settings, bills: [], installments: [], loans: [] };
+          state = { isDemo: false, settings: state.settings, bills: [], installments: [], loans: [], accounts: [] };
           saveState(); closeSheet(); showToast("Tüm veriler temizlendi"); render();
         };
       }
@@ -2834,11 +3030,15 @@
           <div style="display:grid;gap:10px;">
             <button class="btn btn-primary btn-block" id="qa_bill">${getIcon("elektrik", 16)} Detaylı Fatura Gir</button>
             <button class="btn btn-secondary btn-block" id="qa_inst">${getIcon("taksit", 16)} Yeni Taksit Ekle</button>
+            <button class="btn btn-secondary btn-block" id="qa_credit">${getIcon("kart", 16)} Kredi Kartı Ekle</button>
+            <button class="btn btn-secondary btn-block" id="qa_debit">${getIcon("kart", 16)} Banka Kartı / Hesap Ekle</button>
             <button class="btn btn-secondary btn-block" id="qa_loan">${getIcon("kredi", 16)} Yeni Kredi Ekle</button>
           </div>
         `);
         document.getElementById("qa_bill").onclick = () => { closeSheet(); setTimeout(() => openBillForm(), 120); };
         document.getElementById("qa_inst").onclick = () => { closeSheet(); setTimeout(() => openInstForm(), 120); };
+        document.getElementById("qa_credit").onclick = () => { closeSheet(); setTimeout(() => openAccountForm("credit"), 120); };
+        document.getElementById("qa_debit").onclick = () => { closeSheet(); setTimeout(() => openAccountForm("debit"), 120); };
         document.getElementById("qa_loan").onclick = () => { closeSheet(); setTimeout(() => openLoanForm(), 120); };
       }
 
@@ -2857,6 +3057,9 @@
             else { i.paidMonths.push(ym); i.paidCount = Math.min(i.count, i.paidCount + 1); }
             showToast("Taksit durumu güncellendi");
           }
+        } else if (kind === "card") {
+          const a = (state.accounts || []).find(x => x.id === id);
+          if (a) { a.statementPaid = !a.statementPaid; showToast(a.statementPaid ? "Ekstre ödendi işaretlendi" : "Ekstre bekliyor"); }
         } else if (kind === "loan") {
           const l = state.loans.find(x => x.id === id);
           if (l) {
@@ -2892,6 +3095,7 @@
             if (kind === "bill") openBillDetail(id);
             else if (kind === "installment") { ui.tab = "taksitler"; render(); }
             else if (kind === "loan") { ui.tab = "krediler"; render(); }
+            else if (kind === "card") { ui.tab = "kartlar"; render(); }
           };
         });
 
@@ -2914,6 +3118,16 @@
         });
         const tFin = document.getElementById("toggleFinishedInst");
         if (tFin) tFin.onclick = () => { ui.showFinishedInst = !ui.showFinishedInst; render(); };
+
+        document.querySelectorAll("[data-add-acc]").forEach(b => b.onclick = () => openAccountForm(b.dataset.addAcc));
+        document.querySelectorAll("[data-edit-acc]").forEach(b => b.onclick = () => {
+          const a = state.accounts.find(x => x.id === b.dataset.editAcc);
+          if (a) openAccountForm(a.kind, a);
+        });
+        document.querySelectorAll("[data-del-acc]").forEach(b => b.onclick = () => {
+          state.accounts = state.accounts.filter(x => x.id !== b.dataset.delAcc);
+          saveState(); showToast("Kart/hesap silindi"); render();
+        });
 
         const addLoan = document.getElementById("btnAddLoan");
         if (addLoan) addLoan.onclick = () => openLoanForm();
@@ -2976,6 +3190,9 @@
           try {
             const parsed = JSON.parse(String(reader.result));
             if (parsed && Array.isArray(parsed.bills)) {
+              if (!Array.isArray(parsed.accounts)) parsed.accounts = [];
+              if (!Array.isArray(parsed.installments)) parsed.installments = [];
+              if (!Array.isArray(parsed.loans)) parsed.loans = [];
               state = parsed; saveState(); closeSheet(); showToast("Yedek başarıyla yüklendi"); render();
             } else {
               showToast("Geçersiz yedek dosyası");
