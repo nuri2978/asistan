@@ -1,6 +1,9 @@
 package com.nuri.cuzdanim
 
+import android.Manifest
 import android.annotation.SuppressLint
+import android.content.pm.PackageManager
+import android.os.Build
 import android.net.Uri
 import android.os.Bundle
 import android.view.View
@@ -45,6 +48,8 @@ class MainActivity : ComponentActivity() {
         }.isSuccess
         toast(if (ok) "Yedek kaydedildi" else "Yedek kaydedilemedi")
     }
+
+    private val askNotif = registerForActivityResult(ActivityResultContracts.RequestPermission()) { }
 
     @SuppressLint("SetJavaScriptEnabled")
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -129,6 +134,14 @@ class MainActivity : ComponentActivity() {
                 pendingBackup = json
                 createFile.launch(fileName)
             }
+        }
+
+        @JavascriptInterface
+        fun syncReminders(json: String) {
+            Reminders.save(applicationContext, json)
+            if (Build.VERSION.SDK_INT >= 33 && json.length > 2 &&
+                ContextCompat.checkSelfPermission(this@MainActivity, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
+            ) runOnUiThread { askNotif.launch(Manifest.permission.POST_NOTIFICATIONS) }
         }
 
         @JavascriptInterface
