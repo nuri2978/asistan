@@ -12,5 +12,5 @@ dependencyResolutionManagement {
         mavenCentral()
     }
 }
-rootProject.name = "OfflineAiAsistan"
+rootProject.name = "Cuzdanim"
 include(":app")

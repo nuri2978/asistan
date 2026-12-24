@@ -1,0 +1,30 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- Madeni para (cüzdandan çıkıyor) -->
+    <path
+        android:fillColor="#FFFBBF24"
+        android:pathData="M50,21a10,10 0 1,1 0,20a10,10 0 1,1 0,-20z" />
+    <path
+        android:fillColor="#00000000"
+        android:strokeColor="#FFF59E0B"
+        android:strokeWidth="1.6"
+        android:pathData="M50,24.5a6.5,6.5 0 1,1 0,13a6.5,6.5 0 1,1 0,-13z" />
+    <!-- Cüzdan arka kapağı -->
+    <path
+        android:fillColor="#99FFFFFF"
+        android:pathData="M34,36h40a6,6 0 0 1 6,6v4h-52v-4a6,6 0 0 1 6,-6z" />
+    <!-- Cüzdan gövdesi -->
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M36,42h36a8,8 0 0 1 8,8v20a8,8 0 0 1 -8,8h-36a8,8 0 0 1 -8,-8v-20a8,8 0 0 1 8,-8z" />
+    <!-- Kopça -->
+    <path
+        android:fillColor="#FF0E7490"
+        android:pathData="M67,54h10a7,7 0 0 1 0,14h-10a7,7 0 0 1 0,-14z" />
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M70,61m-2.6,0a2.6,2.6 0 1,1 5.2,0a2.6,2.6 0 1,1 -5.2,0" />
+</vector>

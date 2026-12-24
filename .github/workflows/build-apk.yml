@@ -2,7 +2,7 @@ name: APK Derle
 
 on:
   push:
-    branches: [main]
+    branches: [main, "claude/**"]
   workflow_dispatch:
 
 jobs:
@@ -25,5 +25,5 @@ jobs:
 
       - uses: actions/upload-artifact@v4
         with:
-          name: asistan-debug-apk
+          name: cuzdanim-debug-apk
           path: app/build/outputs/apk/debug/*.apk
