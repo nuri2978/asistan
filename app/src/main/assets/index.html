@@ -437,6 +437,16 @@
       font-size: 12.5px; font-family: inherit; outline: none;
     }
     .fi:focus, .fs:focus, .ft:focus { border-color: var(--accent); background: var(--bg-card); }
+    .bank-kind { font-size: 8.5px; font-weight: 800; padding: 1px 5px; border-radius: 999px; margin-left: 5px; letter-spacing: .2px; }
+    .bank-kind.kk { background: rgba(99,102,241,.16); color: #4F46E5; }
+    .bank-kind.bk { background: rgba(16,185,129,.16); color: #047857; }
+    html[data-theme="dark"] .bank-kind.kk { color: #A5B4FC; }
+    html[data-theme="dark"] .bank-kind.bk { color: #6EE7B7; }
+    .pay-hint { font-size: 11px; font-weight: 700; margin-top: 4px; padding: 6px 9px; border-radius: 9px; }
+    .pay-hint.kk { background: rgba(99,102,241,.12); color: #4F46E5; }
+    .pay-hint.bk { background: rgba(16,185,129,.12); color: #047857; }
+    html[data-theme="dark"] .pay-hint.kk { color: #A5B4FC; }
+    html[data-theme="dark"] .pay-hint.bk { color: #6EE7B7; }
     .hint-box {
       font-size: 11px; color: var(--accent-dark); background: var(--accent-soft);
       padding: 8px 10px; border-radius: 10px; margin-bottom: 9px; font-weight: 600; line-height: 1.4;
@@ -1186,10 +1196,14 @@
         }
       }
 
+      const bankKind = (b) => b.type === "Kredi Kartı" ? "Kredi Kartı" : b.type === "Vadesiz Hesap" ? "Banka Kartı" : b.type;
+      const bankLabel = (b) => `${b.type === "Kredi Kartı" ? "💳" : "🏦"} ${bankKind(b)} · ${b.name}${b.nickname ? ` (${b.nickname})` : ""}`;
+      const bankOptions = (sel) => db.banks.map(b => `<option value="${b.id}" ${sel === b.id ? "selected" : ""}>${esc(bankLabel(b))}</option>`).join("");
+
       function bankBadgeHtml(bankId) {
         const b = getBank(bankId);
         if (!b) return "";
-        return `<span class="bank-badge"><span class="bank-mono" style="background:${b.color};width:15px;height:15px;font-size:7.5px;border-radius:4px;">${esc(b.mono)}</span>${esc(b.nickname || b.name)}</span>`;
+        return `<span class="bank-badge"><span class="bank-mono" style="background:${b.color};width:15px;height:15px;font-size:7.5px;border-radius:4px;">${esc(b.mono)}</span>${esc(b.nickname || b.name)}<span class="bank-kind ${b.type === "Kredi Kartı" ? "kk" : "bk"}">${b.type === "Kredi Kartı" ? "Kredi K." : "Banka"}</span></span>`;
       }
 
       /* =====================================================
@@ -1338,10 +1352,11 @@
             <div class="fr2" style="margin-bottom:7px;">
               <select class="fs" id="qh_bank">
                 <option value="">Belirtilmedi / Nakit</option>
-                ${db.banks.map(b => `<option value="${b.id}">${esc(b.name)} (${esc(b.nickname || b.type)})</option>`).join("")}
+                ${bankOptions("")}
               </select>
               <input class="fi tabular" type="date" id="qh_date" value="${defaultExpDate}" />
             </div>
+            <div class="pay-hint" id="qh_bank_hint" style="display:none;margin:-3px 0 7px;"></div>
             <button class="btn btn-primary btn-block" id="qh_add">Harcama Ekle</button>
           </div>
 
@@ -1859,7 +1874,7 @@
           </div>
           <div class="fr2">
             <div class="fg"><label class="fl">Tarih</label><input class="fi tabular" type="date" id="im_date" value="${defDate}" /></div>
-            <div class="fg"><label class="fl">Banka / Hesap</label><select class="fs" id="im_bank"><option value="">Belirtilmedi</option>${db.banks.map(b => `<option value="${b.id}">${esc(b.name)}</option>`).join("")}</select></div>
+            <div class="fg"><label class="fl">Banka / Hesap</label><select class="fs" id="im_bank"><option value="">Belirtilmedi</option>${bankOptions("")}</select></div>
           </div>
           <label style="display:flex;align-items:center;gap:7px;font-size:12px;font-weight:700;"><input type="checkbox" id="im_rec" /> Her ay tekrarlayan gelir</label>
         `, `<button class="btn btn-secondary" style="flex:1;" id="im_c">Vazgeç</button><button class="btn btn-income" style="flex:2;" id="im_s">Geliri Kaydet</button>`);
@@ -1892,7 +1907,7 @@
           <div class="fg"><label class="fl">Açıklama</label><input class="fi" id="em_title" placeholder="Örn: Market, Kira, Beyaz Eşya" /></div>
           <div class="fr2">
             <div class="fg"><label class="fl">Kategori</label><select class="fs" id="em_cat">${db.categories.expense.map(c => `<option value="${esc(c.name)}">${esc(c.name)}</option>`).join("")}</select></div>
-            <div class="fg"><label class="fl">Banka / Kart (Ops.)</label><select class="fs" id="em_bank"><option value="">Belirtilmedi / Nakit</option>${db.banks.map(b => `<option value="${b.id}">${esc(b.name)} (${esc(b.nickname||b.type)})</option>`).join("")}</select></div>
+            <div class="fg"><label class="fl">Banka / Kart (Ops.)</label><select class="fs" id="em_bank"><option value="">Belirtilmedi / Nakit</option>${bankOptions("")}</select><div class="pay-hint" id="em_bank_hint" style="display:none;"></div></div>
           </div>
           <div class="seg">
             <button id="em_m_single" class="active">Tek Seferlik</button>
@@ -2180,7 +2195,7 @@
           </div>
           <div class="fr2">
             <div class="fg"><label class="fl">Başlık</label><input class="fi" id="bm_title" value="${esc(initTitle)}" /></div>
-            <div class="fg"><label class="fl">Banka / Kart</label><select class="fs" id="bm_bank"><option value="">Belirtilmedi</option>${db.banks.map(b => `<option value="${b.id}" ${existing&&existing.bankId===b.id?"selected":""}>${esc(b.name)}</option>`).join("")}</select></div>
+            <div class="fg"><label class="fl">Banka / Kart</label><select class="fs" id="bm_bank"><option value="">Belirtilmedi</option>${bankOptions(existing ? existing.bankId : "")}</select></div>
           </div>
           <div id="bm_fields"></div>
           <div class="fg" style="margin-top:8px;"><label class="fl">Fatura Toplamı ile Eşitle (Opsiyonel ₺)</label><input class="fi tabular" type="number" step="0.01" id="bm_ovr" placeholder="Otomatik hesabı kullanmak için boş bırak" value="${isEdit ? existing.total : ""}" /></div>
@@ -2297,7 +2312,7 @@
       function openLoanModal() {
         openSheet("Kredi Ekle", `
           <div class="fg"><label class="fl">Kredi Adı</label><input class="fi" id="lm_title" placeholder="Örn: Konut Kredisi" /></div>
-          <div class="fg"><label class="fl">Banka</label><select class="fs" id="lm_bank">${db.banks.map(b => `<option value="${b.id}">${esc(b.name)}</option>`).join("")}</select></div>
+          <div class="fg"><label class="fl">Banka</label><select class="fs" id="lm_bank">${bankOptions("")}</select></div>
           <div class="fr3">
             <div class="fg"><label class="fl">Anapara ₺</label><input class="fi tabular" type="number" id="lm_p" value="100000" /></div>
             <div class="fg"><label class="fl">Faiz %</label><input class="fi tabular" type="number" step="0.01" id="lm_r" value="3.49" /></div>
@@ -2637,6 +2652,20 @@
           saveDB(); toast("Tüm veriler temizlendi"); render();
         });
       }
+
+      // Ödeme yöntemi ipucu: kredi kartı mı banka kartı mı
+      document.addEventListener("change", (e) => {
+        const id = e.target && e.target.id;
+        if (id !== "em_bank" && id !== "qh_bank") return;
+        const hint = document.getElementById(id + "_hint");
+        if (!hint) return;
+        const b = getBank(e.target.value);
+        if (!b || (b.type !== "Kredi Kartı" && b.type !== "Vadesiz Hesap")) { hint.style.display = "none"; return; }
+        const cc = b.type === "Kredi Kartı";
+        hint.className = "pay-hint " + (cc ? "kk" : "bk");
+        hint.textContent = cc ? `💳 Kredi kartı (${b.nickname || b.name}): harcama ekstreye yansır, son ödeme gününde ödenir.` : `🏦 Banka kartı (${b.nickname || b.name}): tutar hesaptan hemen düşer.`;
+        hint.style.display = "block";
+      });
 
       // Global Shell Listeners
       document.querySelectorAll(".nav-btn").forEach(b => b.onclick = () => { ui.tab = b.dataset.tab; render(); });
