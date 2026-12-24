@@ -592,6 +592,158 @@
       opacity: 0; pointer-events: none; transition: all 0.2s ease; z-index: 90; white-space: nowrap;
     }
     .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+    /* =====================================================
+       MODERN GÖRÜNÜM KATMANI (v4.4)
+       ===================================================== */
+    :root {
+      --radius-sm: 12px; --radius-md: 20px; --radius-lg: 28px;
+      --bg-canvas: #F2F5FA;
+      --shadow-sm: 0 1px 2px rgba(15,23,42,.04), 0 6px 18px rgba(15,23,42,.05);
+      --shadow-md: 0 2px 4px rgba(15,23,42,.05), 0 16px 36px rgba(15,23,42,.09);
+      --accent-grad: linear-gradient(135deg, #14B8A6 0%, #0D9488 55%, #0F766E 100%);
+      --glass: rgba(255,255,255,.74);
+      --glass-border: rgba(255,255,255,.65);
+      --font: "Inter", "Segoe UI Variable", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    }
+    html[data-theme="dark"] {
+      --bg-canvas: #0A0F1E; --bg-card: #141C2F; --bg-card-alt: #1A2338; --bg-input: #0E1526;
+      --border: rgba(148,163,184,.16);
+      --shadow-sm: 0 1px 2px rgba(0,0,0,.4), 0 8px 22px rgba(0,0,0,.28);
+      --glass: rgba(20,28,47,.78); --glass-border: rgba(148,163,184,.14);
+    }
+    body { letter-spacing: -0.005em; }
+    .phone-frame { background: var(--bg-canvas); }
+    .app-content {
+      padding: 6px 14px 118px;
+      background:
+        radial-gradient(520px 260px at 100% -40px, rgba(20,184,166,.10), transparent 70%),
+        radial-gradient(420px 260px at -10% 18%, rgba(99,102,241,.07), transparent 70%);
+    }
+    html[data-theme="dark"] .app-content {
+      background:
+        radial-gradient(520px 260px at 100% -40px, rgba(20,184,166,.14), transparent 70%),
+        radial-gradient(420px 260px at -10% 18%, rgba(99,102,241,.12), transparent 70%);
+    }
+
+    /* Üst başlık */
+    .app-header {
+      background: var(--glass); border-bottom: none;
+      backdrop-filter: blur(18px) saturate(1.4); -webkit-backdrop-filter: blur(18px) saturate(1.4);
+      padding: 12px 16px 8px;
+    }
+    .app-title { font-size: 24px; font-weight: 800; letter-spacing: -0.035em; }
+    .ver-pill { background: var(--accent-grad); color: #fff !important; padding: 3px 8px; font-size: 9.5px; }
+    .icon-btn { border-radius: 14px; border: 1px solid var(--border); background: var(--bg-card); box-shadow: var(--shadow-sm); width: 38px; height: 38px; }
+
+    /* Kartlar */
+    .card, .month-nav-card {
+      border: 1px solid var(--border); border-radius: var(--radius-md);
+      padding: 16px; margin-bottom: 14px; box-shadow: var(--shadow-sm);
+    }
+    html[data-theme="dark"] .card, html[data-theme="dark"] .month-nav-card {
+      background: linear-gradient(180deg, rgba(255,255,255,.035), rgba(255,255,255,0)), var(--bg-card);
+    }
+    .card-title { font-size: 15px; font-weight: 800; letter-spacing: -0.02em; }
+    .card-sub { font-size: 11.5px; }
+
+    /* Hero */
+    .hero-card {
+      border-radius: var(--radius-lg); padding: 20px 18px; margin-bottom: 14px;
+      background:
+        radial-gradient(140px 140px at 88% 8%, rgba(255,255,255,.20), transparent 70%),
+        radial-gradient(220px 160px at 0% 110%, rgba(99,102,241,.45), transparent 70%),
+        linear-gradient(135deg, #0B1B2E 0%, #0F4F52 50%, #14B8A6 115%);
+      box-shadow: 0 18px 40px rgba(13,148,136,.32), inset 0 1px 0 rgba(255,255,255,.16);
+    }
+    .hero-card::after { width: 220px; height: 220px; top: -110px; right: -70px; background: rgba(255,255,255,.07); }
+    .hero-amount { font-size: 34px; letter-spacing: -0.045em; margin: 6px 0 12px; }
+    .hero-label { font-size: 12px; }
+    .hero-badge { background: rgba(255,255,255,.18); backdrop-filter: blur(8px); padding: 4px 10px; font-size: 10.5px; }
+    .hero-callout { background: rgba(255,255,255,.12); color: #CFFAF0; backdrop-filter: blur(6px); }
+    .hero-breakdown .hero-bd-item, .hero-card .mini-box { background: rgba(255,255,255,.12); backdrop-filter: blur(8px); border-radius: 14px; }
+
+    /* Mini istatistik kutuları */
+    .mini-stat { border-radius: 16px; border: 1px solid var(--border); background: var(--bg-card-alt); padding: 11px 12px; }
+    .mini-stat .lbl { font-size: 10.5px; letter-spacing: .02em; }
+    .mini-stat .val { font-size: 14px; letter-spacing: -0.03em; }
+
+    /* Butonlar */
+    .btn { border-radius: 14px; padding: 11px 15px; font-size: 13px; font-weight: 700; letter-spacing: -0.01em; }
+    .btn:active { transform: scale(.96); }
+    .btn-primary { background: var(--accent-grad); box-shadow: 0 8px 18px rgba(13,148,136,.30); }
+    .btn-income { background: linear-gradient(135deg, #34D399, #059669); box-shadow: 0 8px 18px rgba(16,185,129,.28); }
+    .btn-secondary { background: var(--bg-card); border: 1px solid var(--border); box-shadow: var(--shadow-sm); }
+    .btn-danger { border: 1px solid rgba(244,63,94,.16); }
+    .btn-sm { border-radius: 11px; padding: 6px 11px; }
+
+    /* Form alanları */
+    .fi, .fs, .ft { border-radius: 14px; padding: 12px 14px; border: 1.5px solid transparent; background: var(--bg-input); font-size: 14px; }
+    .fi:focus, .fs:focus, .ft:focus { border-color: var(--accent); box-shadow: 0 0 0 4px var(--accent-soft); background: var(--bg-card); outline: none; }
+    .fl { font-size: 11.5px; font-weight: 700; letter-spacing: .01em; }
+    .check-row { display: flex; align-items: center; gap: 9px; font-size: 13px; font-weight: 700; margin-top: 4px; }
+    .check-row input { width: 18px; height: 18px; accent-color: var(--accent); }
+
+    /* Çipler & segmentler */
+    .chip { border-radius: 999px; padding: 7px 13px; font-weight: 700; border: 1px solid var(--border); background: var(--bg-card); }
+    .chip.active { background: var(--accent-grad); border-color: transparent; box-shadow: 0 6px 14px rgba(13,148,136,.28); }
+    .seg { border-radius: 16px; padding: 4px; background: var(--bg-input); }
+    .seg button { border-radius: 12px; padding: 9px 6px; font-weight: 700; }
+    .seg button.active { box-shadow: var(--shadow-sm); }
+
+    /* Liste satırları */
+    .row-item {
+      border: 1px solid var(--border); border-radius: 18px; padding: 11px 12px; margin-bottom: 8px;
+      background: var(--bg-card); box-shadow: 0 1px 2px rgba(15,23,42,.03);
+      transition: transform .12s, box-shadow .15s, background .15s;
+    }
+    .row-item.clickable:active { transform: scale(.985); background: var(--bg-card-alt); }
+    .cat-ico { width: 42px; height: 42px; border-radius: 15px; }
+    .row-title { font-size: 13.5px; font-weight: 700; letter-spacing: -0.015em; }
+    .row-amt { font-size: 13.5px; letter-spacing: -0.02em; }
+    .row-actions { display: flex; align-items: center; gap: 4px; }
+    .ra-edit { width: 24px; height: 24px; border-radius: 8px; display: inline-flex; align-items: center; justify-content: center; background: var(--accent-soft); color: var(--accent-dark); }
+    html[data-theme="dark"] .ra-edit { color: #5EEAD4; }
+    .ra-del { width: 24px; height: 24px; border-radius: 8px; border: none; display: inline-flex; align-items: center; justify-content: center; background: var(--c-expense-soft); color: var(--c-expense); cursor: pointer; padding: 0; }
+    .badge { border-radius: 999px; }
+    .bank-badge { border-radius: 999px; }
+
+    /* Alt gezinme: yüzen kapsül */
+    .bottom-nav {
+      left: 12px; right: 12px; bottom: 12px; height: 66px; padding: 0 6px;
+      border: 1px solid var(--glass-border); border-radius: 26px;
+      background: var(--glass); backdrop-filter: blur(22px) saturate(1.5); -webkit-backdrop-filter: blur(22px) saturate(1.5);
+      box-shadow: 0 14px 34px rgba(15,23,42,.18), 0 2px 6px rgba(15,23,42,.06);
+    }
+    html[data-theme="dark"] .bottom-nav { box-shadow: 0 14px 34px rgba(0,0,0,.55); }
+    .nav-btn { position: relative; border-radius: 18px; font-size: 10.5px; margin: 7px 2px; padding: 5px 2px; transition: color .15s, background .15s; }
+    .nav-btn svg { transition: transform .18s; }
+    .nav-btn.active { background: var(--accent-soft); color: var(--accent-dark); }
+    html[data-theme="dark"] .nav-btn.active { color: #5EEAD4; }
+    .nav-btn.active svg { transform: translateY(-1px) scale(1.08); }
+    .center-fab {
+      width: 56px; height: 56px; border-radius: 20px; border: 4px solid var(--bg-canvas);
+      background: var(--accent-grad); transform: translateY(-16px);
+      box-shadow: 0 12px 26px rgba(13,148,136,.50);
+    }
+    .center-fab:active { transform: translateY(-16px) scale(.92); }
+
+    /* Alt sayfa (sheet) */
+    .sheet-bg { backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); background: rgba(2,6,23,.5); }
+    .sheet { border-top-left-radius: 30px; border-top-right-radius: 30px; box-shadow: 0 -18px 50px rgba(0,0,0,.32); animation: sheetUp .26s cubic-bezier(.2,.8,.2,1); }
+    .sheet-handle { width: 44px; height: 5px; background: rgba(148,163,184,.45); margin-top: 10px; }
+    .sheet-head { border-bottom: none; padding: 8px 18px 6px; }
+    .sheet-title { font-size: 18px; letter-spacing: -0.03em; }
+    .sheet-body { padding: 10px 18px 18px; }
+    .sheet-foot { border-top: 1px solid var(--border); padding: 12px 18px 14px; }
+    @keyframes sheetUp { from { transform: translateY(32px); opacity: .4; } to { transform: none; opacity: 1; } }
+    .fab-choice { border-radius: 20px; }
+
+    /* Toast */
+    .toast { bottom: 100px; padding: 10px 16px; border-radius: 16px; backdrop-filter: blur(12px); box-shadow: 0 12px 30px rgba(0,0,0,.35); }
+    .fs { font-size: 13px; padding-left: 11px; padding-right: 8px; text-overflow: ellipsis; }
+    #qh_bank, #qh_date { min-width: 0; }
+    @media (prefers-reduced-motion: reduce) { .sheet { animation: none; } * { transition: none !important; } }
+
     /* Android uygulaması: masaüstü araç çubuğu / sahte durum çubuğu yok */
     html.android .desktop-toolbar, html.android .status-bar, html.android .home-indicator { display: none !important; }
     html.android .stage { padding: 0; gap: 0; }
@@ -1452,7 +1604,7 @@
               ${[["all","Tümü"],["income","Gelir"],["expense","Gider"],["bill","Fatura"],["inst","Taksit"],["loan","Kredi"]].map(([k,l]) => `<button class="chip ${ui.txFilter===k?"active":""}" data-txf="${k}">${l}</button>`).join("")}
             </div>
             ${filtered.length === 0 ? `<div class="empty">Kayıt bulunamadı.</div>` : filtered.slice(0, 20).map(t => `
-              <div class="row-item">
+              <div class="row-item ${(t.kind==="income"||t.kind==="expense"||t.kind==="inst"||t.kind==="bill") ? "clickable" : ""}" ${t.kind==="bill" ? `data-open-bill="${t.id}"` : (t.kind==="income"||t.kind==="expense"||t.kind==="inst") ? `data-edit-tx="${t.kind}:${t.id}"` : ""}>
                 <div class="cat-ico" style="background:${t.color}22;color:${t.color};">${ico(t.icon, 16)}</div>
                 <div class="row-info">
                   <div class="row-title">${esc(t.title)}</div>
@@ -1465,7 +1617,7 @@
                 </div>
                 <div class="row-right">
                   <div class="row-amt tabular" style="color:${t.amount>=0?"var(--c-income)":"var(--text-main)"};">${t.amount>=0?"+":""}${tl(t.amount)}</div>
-                  ${(t.kind==="income"||t.kind==="expense") ? `<button style="border:none;background:transparent;color:var(--text-light);cursor:pointer;padding:2px;" data-del-tx="${t.kind}:${t.id}">${ico("trash", 12)}</button>` : ""}
+                  ${(t.kind==="income"||t.kind==="expense"||t.kind==="inst") ? `<div class="row-actions"><span class="ra-edit" title="Düzenle">${ico("edit", 12)}</span>${t.kind!=="inst" ? `<button class="ra-del" data-del-tx="${t.kind}:${t.id}" aria-label="Sil">${ico("trash", 12)}</button>` : ""}</div>` : ""}
                 </div>
               </div>`).join("")}
           </div>
@@ -2057,6 +2209,177 @@
         };
       }
 
+
+      /* =====================================================
+         DÜZENLEME: GİDER / GELİR / TAKSİT
+         ===================================================== */
+      const catOptions = (type, sel) => {
+        const names = db.categories[type].map(c => c.name);
+        if (sel && !names.includes(sel)) names.push(sel);
+        return names.map(nm => `<option value="${esc(nm)}" ${nm === sel ? "selected" : ""}>${esc(nm)}</option>`).join("");
+      };
+      const bankSelectOpts = (sel, emptyLabel) => `<option value="" ${sel ? "" : "selected"}>${emptyLabel}</option>${bankOptions(sel || "")}`;
+      const editFoot = (delId) => `<button class="btn btn-danger" id="${delId}" style="flex:0 0 auto;">Sil</button><button class="btn btn-secondary" style="flex:1;" id="ed_c">Vazgeç</button><button class="btn btn-primary" style="flex:2;" id="ed_s">Kaydet</button>`;
+
+      function openExpenseEdit(id) {
+        const e = db.expenses.find(x => x.id === id);
+        if (!e) return toast("Kayıt bulunamadı");
+        const rec = !!e.recurring;
+        openSheet(rec ? "Tekrarlayan Gideri Düzenle" : "Gideri Düzenle", `
+          <div class="fg"><label class="fl">Açıklama</label><input class="fi" id="ee_title" value="${esc(e.title)}" /></div>
+          <div class="fr2">
+            <div class="fg"><label class="fl">Kategori</label><select class="fs" id="ee_cat">${catOptions("expense", e.category)}</select></div>
+            <div class="fg"><label class="fl">Banka / Kart</label><select class="fs" id="ee_bank">${bankSelectOpts(e.bankId, "Belirtilmedi / Nakit")}</select><div class="pay-hint" id="ee_bank_hint" style="display:none;"></div></div>
+          </div>
+          ${rec ? `
+            <div class="fr2">
+              <div class="fg"><label class="fl">Aylık Tutar (₺)</label><input class="fi tabular" type="number" step="0.01" inputmode="decimal" id="ee_amt" value="${n(e.amount)}" /></div>
+              <div class="fg"><label class="fl">Ödeme Günü</label><input class="fi tabular" type="number" min="1" max="31" id="ee_day" value="${e.day || 5}" /></div>
+            </div>
+            <div class="fr2">
+              <div class="fg"><label class="fl">Başlangıç Ayı</label><input class="fi" type="month" id="ee_rs" value="${esc(e.startYM || "")}" /></div>
+              <div class="fg"><label class="fl">Bitiş Ayı (Ops.)</label><input class="fi" type="month" id="ee_re" value="${esc(e.endYM || "")}" /></div>
+            </div>
+            <div class="hint-box">Değişiklik, bu giderin tüm aylardaki kayıtlarına uygulanır.</div>
+          ` : `
+            <div class="fr2">
+              <div class="fg"><label class="fl">Tutar (₺)</label><input class="fi tabular" type="number" step="0.01" inputmode="decimal" id="ee_amt" value="${n(e.amount)}" /></div>
+              <div class="fg"><label class="fl">Tarih</label><input class="fi tabular" type="date" id="ee_date" value="${esc(e.date || "")}" /></div>
+            </div>
+          `}
+          <label class="check-row"><input type="checkbox" id="ee_paid" ${e.paid ? "checked" : ""} /> ${rec ? "Bu ay ödendi" : "Ödendi olarak işaretle"}</label>
+        `, editFoot("ed_d"));
+        document.getElementById("ee_bank").dispatchEvent(new Event("change", { bubbles: true }));
+        document.getElementById("ed_c").onclick = closeSheet;
+        document.getElementById("ed_d").onclick = () => confirmSheet("Gideri Sil", `"${e.title}" silinsin mi?`, () => { db.expenses = db.expenses.filter(x => x.id !== id); saveDB(); toast("Gider silindi"); render(); });
+        document.getElementById("ed_s").onclick = () => {
+          const amt = n(document.getElementById("ee_amt").value);
+          if (amt <= 0) return toast("Geçerli bir tutar girin");
+          e.title = document.getElementById("ee_title").value.trim() || "Gider";
+          e.category = document.getElementById("ee_cat").value;
+          e.bankId = document.getElementById("ee_bank").value;
+          e.amount = amt;
+          e.paid = document.getElementById("ee_paid").checked;
+          if (rec) {
+            e.day = Math.min(31, Math.max(1, Number(document.getElementById("ee_day").value) || 5));
+            e.startYM = document.getElementById("ee_rs").value || e.startYM;
+            e.endYM = document.getElementById("ee_re").value || "";
+          } else {
+            e.date = document.getElementById("ee_date").value || e.date;
+          }
+          saveDB(); closeSheet(); toast("Gider güncellendi"); render();
+        };
+      }
+
+      function openIncomeEdit(id) {
+        const e = db.incomes.find(x => x.id === id);
+        if (!e) return toast("Kayıt bulunamadı");
+        const rec = !!e.recurring;
+        openSheet(rec ? "Tekrarlayan Geliri Düzenle" : "Geliri Düzenle", `
+          <div class="fg"><label class="fl">Açıklama</label><input class="fi" id="ee_title" value="${esc(e.title)}" /></div>
+          <div class="fr2">
+            <div class="fg"><label class="fl">Tutar (₺)</label><input class="fi tabular" type="number" step="0.01" inputmode="decimal" id="ee_amt" value="${n(e.amount)}" /></div>
+            <div class="fg"><label class="fl">Kategori</label><select class="fs" id="ee_cat">${catOptions("income", e.category)}</select></div>
+          </div>
+          <div class="fg"><label class="fl">Banka / Hesap</label><select class="fs" id="ee_bank">${bankSelectOpts(e.bankId, "Belirtilmedi")}</select></div>
+          ${rec ? `
+            <div class="fr3">
+              <div class="fg"><label class="fl">Gün</label><input class="fi tabular" type="number" min="1" max="31" id="ee_day" value="${e.day || 1}" /></div>
+              <div class="fg"><label class="fl">Başlangıç</label><input class="fi" type="month" id="ee_rs" value="${esc(e.startYM || "")}" /></div>
+              <div class="fg"><label class="fl">Bitiş (Ops.)</label><input class="fi" type="month" id="ee_re" value="${esc(e.endYM || "")}" /></div>
+            </div>
+            <div class="hint-box">Değişiklik, bu gelirin tüm aylardaki kayıtlarına uygulanır.</div>
+          ` : `<div class="fg"><label class="fl">Tarih</label><input class="fi tabular" type="date" id="ee_date" value="${esc(e.date || "")}" /></div>`}
+        `, editFoot("ed_d"));
+        document.getElementById("ed_c").onclick = closeSheet;
+        document.getElementById("ed_d").onclick = () => confirmSheet("Geliri Sil", `"${e.title}" silinsin mi?`, () => { db.incomes = db.incomes.filter(x => x.id !== id); saveDB(); toast("Gelir silindi"); render(); });
+        document.getElementById("ed_s").onclick = () => {
+          const amt = n(document.getElementById("ee_amt").value);
+          if (amt <= 0) return toast("Geçerli bir tutar girin");
+          e.title = document.getElementById("ee_title").value.trim() || "Gelir";
+          e.category = document.getElementById("ee_cat").value;
+          e.bankId = document.getElementById("ee_bank").value;
+          e.amount = amt;
+          if (rec) {
+            e.day = Math.min(31, Math.max(1, Number(document.getElementById("ee_day").value) || 1));
+            e.startYM = document.getElementById("ee_rs").value || e.startYM;
+            e.endYM = document.getElementById("ee_re").value || "";
+          } else {
+            e.date = document.getElementById("ee_date").value || e.date;
+            e.startYM = e.date.slice(0, 7);
+          }
+          saveDB(); closeSheet(); toast("Gelir güncellendi"); render();
+        };
+      }
+
+      function openInstEdit(id) {
+        const it = db.installments.find(x => x.id === id);
+        if (!it) return toast("Kayıt bulunamadı");
+        const isAuto = it.mode === "auto" || !it.schedule;
+        let rows = isAuto ? [] : it.schedule.map(r => ({ ym: r.ym, amount: n(r.amount) }));
+        openSheet("Taksit Planını Düzenle", `
+          <div class="fg"><label class="fl">Açıklama</label><input class="fi" id="ee_title" value="${esc(it.title)}" /></div>
+          <div class="fr2">
+            <div class="fg"><label class="fl">Kategori</label><select class="fs" id="ee_cat">${catOptions("expense", it.category)}</select></div>
+            <div class="fg"><label class="fl">Banka / Kart</label><select class="fs" id="ee_bank">${bankSelectOpts(it.bankId, "Belirtilmedi")}</select><div class="pay-hint" id="ee_bank_hint" style="display:none;"></div></div>
+          </div>
+          <div id="ei_body"></div>
+        `, editFoot("ed_d"));
+        const body = document.getElementById("ei_body");
+        const renderBody = () => {
+          if (isAuto) {
+            body.innerHTML = `
+              <div class="fr3">
+                <div class="fg"><label class="fl">Toplam ₺</label><input class="fi tabular" type="number" id="ei_tot" value="${n(it.totalAmount)}" /></div>
+                <div class="fg"><label class="fl">Taksit</label><input class="fi tabular" type="number" min="2" max="36" id="ei_cnt" value="${it.count}" /></div>
+                <div class="fg"><label class="fl">Başlangıç</label><input class="fi" type="month" id="ei_ym" value="${esc(it.startYM)}" /></div>
+              </div>`;
+          } else {
+            const sum = rows.reduce((a, r) => a + n(r.amount), 0);
+            body.innerHTML = `
+              <label class="fl">Taksit Planı</label>
+              <div style="max-height:190px;overflow-y:auto;border:1px solid var(--border);border-radius:12px;padding:6px;">
+                ${rows.map((r, i) => `
+                  <div style="display:flex;gap:5px;align-items:center;margin-bottom:5px;">
+                    <input class="fi" type="month" data-ei-ym="${i}" value="${esc(r.ym)}" style="padding:6px;" />
+                    <input class="fi tabular" type="number" step="0.01" data-ei-amt="${i}" value="${r.amount}" style="padding:6px;width:92px;" />
+                    <button class="btn btn-sm btn-danger" data-ei-del="${i}" style="padding:6px;">×</button>
+                  </div>`).join("")}
+              </div>
+              <div style="display:flex;justify-content:space-between;align-items:center;margin-top:7px;">
+                <button class="btn btn-sm btn-secondary" id="ei_add">+ Satır Ekle</button>
+                <strong class="tabular" style="font-size:12.5px;">Toplam: ${tl(sum)}</strong>
+              </div>`;
+            body.querySelectorAll("[data-ei-ym]").forEach(inp => inp.oninput = () => rows[Number(inp.dataset.eiYm)].ym = inp.value);
+            body.querySelectorAll("[data-ei-amt]").forEach(inp => inp.onchange = () => { rows[Number(inp.dataset.eiAmt)].amount = n(inp.value); renderBody(); });
+            body.querySelectorAll("[data-ei-del]").forEach(b => b.onclick = () => { if (rows.length > 1) { rows.splice(Number(b.dataset.eiDel), 1); renderBody(); } });
+            document.getElementById("ei_add").onclick = () => { const last = rows[rows.length - 1]; rows.push({ ym: addM(last ? last.ym : ui.selectedYM, 1), amount: last ? last.amount : 1000 }); renderBody(); };
+          }
+        };
+        renderBody();
+        document.getElementById("ee_bank").dispatchEvent(new Event("change", { bubbles: true }));
+        document.getElementById("ed_c").onclick = closeSheet;
+        document.getElementById("ed_d").onclick = () => confirmSheet("Taksit Planını Sil", `"${it.title}" planı silinsin mi?`, () => { db.installments = db.installments.filter(x => x.id !== id); saveDB(); toast("Taksit planı silindi"); render(); });
+        document.getElementById("ed_s").onclick = () => {
+          it.title = document.getElementById("ee_title").value.trim() || "Taksit";
+          it.category = document.getElementById("ee_cat").value;
+          it.bankId = document.getElementById("ee_bank").value;
+          if (isAuto) {
+            const tot = n(document.getElementById("ei_tot").value);
+            if (tot <= 0) return toast("Toplam tutar girin");
+            it.totalAmount = tot;
+            it.count = Math.max(2, Math.min(36, Math.round(n(document.getElementById("ei_cnt").value, it.count))));
+            it.startYM = document.getElementById("ei_ym").value || it.startYM;
+          } else {
+            rows.sort((a, b) => a.ym.localeCompare(b.ym));
+            it.schedule = rows.map(r => ({ ym: r.ym, amount: n(r.amount) }));
+            it.startYM = rows[0].ym; it.count = rows.length;
+            it.totalAmount = rows.reduce((a, r) => a + n(r.amount), 0);
+          }
+          saveDB(); closeSheet(); toast("Taksit planı güncellendi"); render();
+        };
+      }
+
       function openBillDetail(billId) {
         const b = getBillsForMonth(ui.selectedYM).find(x => x.id === billId);
         if (!b) return;
@@ -2533,11 +2856,20 @@
         const txs = document.getElementById("txSearchInput");
         if (txs) txs.oninput = () => { ui.txSearch = txs.value; };
         document.querySelectorAll("[data-txf]").forEach(b => b.onclick = () => { ui.txFilter = b.dataset.txf; render(); });
-        document.querySelectorAll("[data-del-tx]").forEach(b => b.onclick = () => {
+        document.querySelectorAll("[data-edit-tx]").forEach(r => r.onclick = () => {
+          const [kind, id] = r.dataset.editTx.split(":");
+          if (kind === "expense") openExpenseEdit(id);
+          else if (kind === "income") openIncomeEdit(id);
+          else if (kind === "inst") openInstEdit(id);
+        });
+        document.querySelectorAll("[data-del-tx]").forEach(b => b.onclick = (ev) => {
+          ev.stopPropagation();
           const [kind, id] = b.dataset.delTx.split(":");
-          if (kind === "income") db.incomes = db.incomes.filter(x => x.id !== id);
-          if (kind === "expense") db.expenses = db.expenses.filter(x => x.id !== id);
-          saveDB(); toast("Kayıt silindi"); render();
+          confirmSheet("Kaydı Sil", "Bu kayıt silinsin mi?", () => {
+            if (kind === "income") db.incomes = db.incomes.filter(x => x.id !== id);
+            if (kind === "expense") db.expenses = db.expenses.filter(x => x.id !== id);
+            saveDB(); toast("Kayıt silindi"); render();
+          });
         });
 
         // Krediler
@@ -2626,7 +2958,7 @@
       // Ödeme yöntemi ipucu: kredi kartı mı banka kartı mı
       document.addEventListener("change", (e) => {
         const id = e.target && e.target.id;
-        if (id !== "em_bank" && id !== "qh_bank") return;
+        if (id !== "em_bank" && id !== "qh_bank" && id !== "ee_bank") return;
         const hint = document.getElementById(id + "_hint");
         if (!hint) return;
         const b = getBank(e.target.value);
