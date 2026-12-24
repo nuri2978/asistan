@@ -575,7 +575,6 @@
     .legend-row { display: flex; gap: 8px; flex-wrap: wrap; font-size: 10px; color: var(--text-muted); margin-top: 5px; }
     .legend-item { display: inline-flex; align-items: center; gap: 4px; }
     .legend-dot { width: 8px; height: 8px; border-radius: 3px; }
-    .range-input { width: 100%; accent-color: var(--accent); }
     .empty { text-align: center; padding: 18px 8px; color: var(--text-muted); font-size: 12px; }
 
     .stats-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-bottom: 10px; }
@@ -788,9 +787,6 @@
           settings: {
             theme: "light",
             frameMode: "phone",
-            simGasPct: 100,
-            simElecPct: 100,
-            extraBuffer: 0,
             cardRates: null,
             rates: {
               elK1: 2.07, elK2: 3.11, elDist: 0.95, elBtv: 5, elKdv: 10,
@@ -1030,11 +1026,11 @@
         const m = Number(ym.slice(5, 7)); // 1..12
         if (type === "dogalgaz") {
           const map = { 1: 1.15, 2: 1.10, 3: 0.78, 4: 0.45, 5: 0.22, 6: 0.14, 7: 0.12, 8: 0.12, 9: 0.16, 10: 0.32, 11: 0.70, 12: 1.00 };
-          return (map[m] || 0.5) * (n(db.settings.simGasPct, 100) / 100);
+          return map[m] || 0.5;
         }
         if (type === "elektrik") {
           const map = { 1: 1.05, 2: 1.02, 3: 0.96, 4: 0.92, 5: 0.94, 6: 1.02, 7: 1.12, 8: 1.14, 9: 0.98, 10: 0.94, 11: 0.98, 12: 1.00 };
-          return (map[m] || 1.0) * (n(db.settings.simElecPct, 100) / 100);
+          return map[m] || 1.0;
         }
         return 1.0;
       }
@@ -1137,8 +1133,7 @@
         const billTotal = bills.reduce((s, x) => s + n(x.total), 0);
         const instTotal = instItems.reduce((s, x) => s + n(x.amount), 0);
         const loanTotal = loanItems.reduce((s, x) => s + n(x.amount), 0);
-        const buffer = ym > TODAY_YM ? n(db.settings.extraBuffer, 0) : 0;
-        const totalOut = expenseTotal + billTotal + instTotal + loanTotal + buffer;
+        const totalOut = expenseTotal + billTotal + instTotal + loanTotal;
 
         const paidOut =
           expenses.filter(e => e.paid).reduce((s, x) => s + n(x.amount), 0) +
@@ -1148,7 +1143,7 @@
 
         return {
           ym, incomes, expenses, bills, instItems, loanItems,
-          incomeTotal, expenseTotal, billTotal, instTotal, loanTotal, buffer,
+          incomeTotal, expenseTotal, billTotal, instTotal, loanTotal,
           totalOut, paidOut, remainingOut: Math.max(0, totalOut - paidOut), net: incomeTotal - totalOut
         };
       }
@@ -1310,7 +1305,7 @@
           <div class="hero-card">
             <div class="hero-top-row">
               <span class="hero-label">${heroTitle}</span>
-              <span class="hero-badge">${isPast?"Tamamlandı":isNow?`%${paidPct} Ödendi`:"Simülasyon Aktif"}</span>
+              <span class="hero-badge">${isPast?"Tamamlandı":isNow?`%${paidPct} Ödendi`:"Tahmini"}</span>
             </div>
             <div class="hero-amount tabular">${tl(d.totalOut)}</div>
             <div class="hero-callout ${delta > 0 ? "warn" : ""}">
@@ -1677,22 +1672,6 @@
               <span class="legend-item"><span class="legend-dot" style="background:#2563EB;"></span>Fatura</span>
               <span class="legend-item"><span class="legend-dot" style="background:#6366F1;"></span>Taksit</span>
               <span class="legend-item"><span class="legend-dot" style="background:#F97316;"></span>Kredi</span>
-            </div>
-          </div>
-
-          <div class="card">
-            <div class="card-header"><h3 class="card-title">Mevsimsel Simülasyon</h3><span class="card-sub">Gelecek aylar</span></div>
-            <div class="fg">
-              <div style="display:flex;justify-content:space-between;font-size:11.5px;"><span>Doğalgaz Çarpanı</span><strong class="tabular">%${db.settings.simGasPct}</strong></div>
-              <input type="range" class="range-input" id="simGas" min="70" max="150" step="5" value="${db.settings.simGasPct}" />
-            </div>
-            <div class="fg">
-              <div style="display:flex;justify-content:space-between;font-size:11.5px;"><span>Elektrik Çarpanı</span><strong class="tabular">%${db.settings.simElecPct}</strong></div>
-              <input type="range" class="range-input" id="simElec" min="80" max="140" step="5" value="${db.settings.simElecPct}" />
-            </div>
-            <div class="fg" style="margin-bottom:0;">
-              <div style="display:flex;justify-content:space-between;font-size:11.5px;"><span>Beklenmedik Harcama Tamponu</span><strong class="tabular">${tl0(db.settings.extraBuffer)}</strong></div>
-              <input type="range" class="range-input" id="simBuf" min="0" max="15000" step="500" value="${db.settings.extraBuffer}" />
             </div>
           </div>
 
@@ -2570,15 +2549,6 @@
         }));
 
         // Plan & Takvim
-        ["simGas","simElec","simBuf"].forEach(id => {
-          const el = document.getElementById(id);
-          if (el) el.oninput = () => {
-            if (id === "simGas") db.settings.simGasPct = Number(el.value);
-            if (id === "simElec") db.settings.simElecPct = Number(el.value);
-            if (id === "simBuf") db.settings.extraBuffer = Number(el.value);
-            saveDB(); render();
-          };
-        });
         document.querySelectorAll("[data-cal-day]").forEach(c => c.onclick = () => { const d = Number(c.dataset.calDay); ui.calDay = ui.calDay === d ? null : d; render(); });
         const cc = document.getElementById("clrCal"); if (cc) cc.onclick = () => { ui.calDay = null; render(); };
 
