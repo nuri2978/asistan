@@ -781,6 +781,7 @@
             simGasPct: 100,
             simElecPct: 100,
             extraBuffer: 0,
+            cardRates: null,
             rates: {
               elK1: 2.07, elK2: 3.11, elDist: 0.95, elBtv: 5, elKdv: 10,
               suK1: 19.50, suK2: 29.00, suK3: 41.00, suWastePct: 50, suCtv: 18.00, suBakim: 14.00, suKdv: 1,
@@ -788,8 +789,8 @@
             }
           },
           banks: [
-            { id: "bk_gar", name: "Garanti BBVA", nickname: "Bonus", type: "Kredi Kartı", color: "#008542", mono: "GB", cutDay: 25, dueDay: 5 },
-            { id: "bk_ykb", name: "Yapı Kredi", nickname: "World", type: "Kredi Kartı", color: "#004990", mono: "YK", cutDay: 15, dueDay: 25 },
+            { id: "bk_gar", name: "Garanti BBVA", nickname: "Bonus", type: "Kredi Kartı", color: "#008542", mono: "GB", cutDay: 25, dueDay: 5, limit: 120000 },
+            { id: "bk_ykb", name: "Yapı Kredi", nickname: "World", type: "Kredi Kartı", color: "#004990", mono: "YK", cutDay: 15, dueDay: 25, limit: 60000 },
             { id: "bk_is", name: "İş Bankası", nickname: "Maaş", type: "Vadesiz Hesap", color: "#1A3C8F", mono: "İŞ", cutDay: null, dueDay: null },
             { id: "bk_zir", name: "Ziraat Bankası", nickname: "Kredi", type: "Kredi Hesabı", color: "#E30613", mono: "ZB", cutDay: null, dueDay: null }
           ],
@@ -896,6 +897,7 @@
         txFilter: "all",
         txSearch: "",
         instExpanded: false,
+        cardInputs: {},
         expandedLoans: {},
         calDay: null,
         catTab: "expense"
@@ -913,6 +915,58 @@
       }
       function saveDB() {
         try { localStorage.setItem(DB_KEY, JSON.stringify(db)); } catch (e) {}
+      }
+
+
+      /* =====================================================
+         KREDİ KARTI: ASGARİ ÖDEME & FAİZ MOTORU
+         ===================================================== */
+      // Varsayılanlar: BDDK asgari ödeme (karar 11605, 19.11.2026) ve TCMB azami faiz (Aralık 2026).
+      // Ayarlar > "Kredi Kartı Oranları" bölümünden değiştirilebilir.
+      const defaultCardRates = () => ({
+        minTiers: [
+          { limit: 100000, pct: 20 },
+          { limit: 200000, pct: 30 },
+          { limit: null, pct: 40 }
+        ],
+        intTiers: [
+          { limit: 30000, akdi: 3.08, gecikme: 3.38 },
+          { limit: 180000, akdi: 3.58, gecikme: 3.88 },
+          { limit: null, akdi: 4.08, gecikme: 4.38 }
+        ],
+        taxPct: 30
+      });
+      function cardCfg() {
+        const st = db.settings;
+        const d = defaultCardRates();
+        const c = st.cardRates;
+        if (!c || !Array.isArray(c.minTiers) || c.minTiers.length !== 3 || !Array.isArray(c.intTiers) || c.intTiers.length !== 3) st.cardRates = d;
+        if (!Number.isFinite(Number(st.cardRates.taxPct))) st.cardRates.taxPct = d.taxPct;
+        return st.cardRates;
+      }
+      const tierFor = (tiers, v) => tiers.find(t => t.limit == null || v <= n(t.limit)) || tiers[tiers.length - 1];
+
+      // Dönem borcu: o ay seçili kartla yapılan gider + fatura + taksit toplamı
+      function cardStatement(bankId, ym) {
+        const d = getMonthData(ym);
+        return d.expenses.filter(e => e.bankId === bankId).reduce((a, e) => a + n(e.amount), 0)
+          + d.bills.filter(b => b.bankId === bankId).reduce((a, b) => a + n(b.total), 0)
+          + d.instItems.filter(i => i.bankId === bankId).reduce((a, i) => a + n(i.amount), 0);
+      }
+
+      function cardCalc(bank, statement, paid) {
+        const c = cardCfg();
+        const st = Math.max(0, statement);
+        const minPct = tierFor(c.minTiers, n(bank.limit)).pct;
+        const minPay = Math.round(st * minPct) / 100;
+        const it = tierFor(c.intTiers, st);
+        const pd = Math.min(Math.max(0, paid), st);
+        const remaining = st - pd;
+        const taxF = 1 + n(c.taxPct) / 100;
+        const lateBase = Math.max(0, minPay - pd);              // ödenmeyen asgari kısım → gecikme faizi
+        const akdiBase = Math.max(0, st - Math.max(pd, minPay)); // asgarinin üstünde kalan kısım → akdi faiz
+        const interest = (lateBase * it.gecikme / 100 + akdiBase * it.akdi / 100) * taxF;
+        return { minPct, minPay, tier: it, paid: pd, remaining, lateBase, akdiBase, interest, nextDebt: remaining + interest, late: lateBase > 0.005 };
       }
 
       const getBank = (id) => db.banks.find(b => b.id === id) || null;
@@ -1411,6 +1465,72 @@
       /* =====================================================
          2. KREDİLER SEKMESİ
          ===================================================== */
+
+      function cardResultHtml(bank, st, pay) {
+        const r = cardCalc(bank, st, pay);
+        const c = cardCfg();
+        return `
+          <div class="stats-3 tabular" style="margin-top:8px;">
+            <div class="mini-stat"><div class="lbl">Asgari (%${r.minPct})</div><div class="val">${tl(r.minPay)}</div></div>
+            <div class="mini-stat"><div class="lbl">Kalan Borç</div><div class="val">${tl(r.remaining)}</div></div>
+            <div class="mini-stat"><div class="lbl">Faiz (aylık)</div><div class="val" style="color:${r.interest>0?"var(--c-expense)":"var(--c-income)"};">${tl(r.interest)}</div></div>
+          </div>
+          <div class="card-sub tabular" style="margin-top:6px;line-height:1.5;">
+            ${r.late ? `<strong style="color:var(--c-expense);">Asgari ödeme altında!</strong> Ödenmeyen ${tl(r.lateBase)} için gecikme faizi (%${r.tier.gecikme}) uygulanır. ` : ""}
+            ${r.akdiBase > 0 ? `${tl(r.akdiBase)} için akdi faiz %${r.tier.akdi}/ay. ` : ""}
+            Faize %${n(c.taxPct)} vergi (KKDF+BSMV) dahildir.
+            ${r.remaining > 0 ? `<br/>Gelecek aya devreden borç: <strong>${tl(r.nextDebt)}</strong>` : `<br/><strong style="color:var(--c-income);">Borç tamamen kapanır, faiz yok.</strong>`}
+          </div>`;
+      }
+      function renderCardPay() {
+        const cards = db.banks.filter(b => b.type === "Kredi Kartı");
+        if (!cards.length) return "";
+        const ym = ui.selectedYM;
+        return `
+          <div class="card">
+            <div class="card-header"><h3 class="card-title">Kredi Kartı Ödeme & Faiz (${fmtYM(ym)})</h3></div>
+            <div class="hint-box">Dönem borcu, bu ay karta yazılan harcama + fatura + taksit toplamından otomatik gelir; değiştirebilirsin. Oranlar Ayarlar'dan düzenlenir.</div>
+            ${cards.map(b => {
+              const key = `${b.id}:${ym}`;
+              const inp = ui.cardInputs[key] || {};
+              const auto = Math.round(cardStatement(b.id, ym) * 100) / 100;
+              const st = inp.st != null ? inp.st : auto;
+              const minPay = cardCalc(b, st, 0).minPay;
+              const pay = inp.pay != null ? inp.pay : minPay;
+              return `
+                <div style="border-top:1px solid var(--border);padding-top:10px;margin-top:10px;" data-cp="${b.id}">
+                  <div style="display:flex;align-items:center;gap:8px;margin-bottom:6px;">
+                    ${bankBadgeHtml(b.id)}
+                    <div class="card-sub">Kart limiti: <strong>${b.limit ? tl0(n(b.limit)) : "girilmedi"}</strong> • Son ödeme: ${b.dueDay || "-"}. gün</div>
+                  </div>
+                  <div class="fr2">
+                    <div class="fg"><label class="fl">Dönem Borcu ₺</label><input class="fi tabular" type="number" step="0.01" inputmode="decimal" data-cp-st="${b.id}" value="${st}"/></div>
+                    <div class="fg"><label class="fl">Ödeyeceğim ₺</label><input class="fi tabular" type="number" step="0.01" inputmode="decimal" data-cp-pay="${b.id}" value="${pay}"/></div>
+                  </div>
+                  <div style="display:flex;gap:6px;">
+                    <button class="btn btn-sm btn-secondary" style="flex:1;" data-cp-q="${b.id}:min">Asgari</button>
+                    <button class="btn btn-sm btn-secondary" style="flex:1;" data-cp-q="${b.id}:half">Yarısı</button>
+                    <button class="btn btn-sm btn-secondary" style="flex:1;" data-cp-q="${b.id}:full">Tamamı</button>
+                  </div>
+                  <div id="cp_res_${b.id}">${cardResultHtml(b, st, pay)}</div>
+                </div>`;
+            }).join("")}
+          </div>`;
+      }
+      function updateCardPay(id, quick) {
+        const b = getBank(id); if (!b) return;
+        const ym = ui.selectedYM, key = `${id}:${ym}`;
+        const stEl = document.querySelector(`[data-cp-st="${id}"]`), payEl = document.querySelector(`[data-cp-pay="${id}"]`);
+        const st = Math.max(0, n(stEl.value));
+        if (quick) {
+          const r = cardCalc(b, st, 0);
+          payEl.value = quick === "min" ? r.minPay : quick === "half" ? Math.round(st * 50) / 100 : st;
+        }
+        const pay = Math.max(0, n(payEl.value));
+        ui.cardInputs[key] = { st, pay };
+        document.getElementById(`cp_res_${id}`).innerHTML = cardResultHtml(b, st, pay);
+      }
+
       function renderKrediler() {
         const totalRemPrin = db.loans.reduce((s, l) => s + getLoanRemainingAt(l, TODAY_YM), 0);
         const curLoanPay = getMonthData(TODAY_YM).loanTotal;
@@ -1473,6 +1593,7 @@
                 ` : ""}
               </div>`;
           }).join("")}
+          ${renderCardPay()}
         `;
       }
 
@@ -1512,7 +1633,7 @@
         const addE = (day, ev) => { if (!evs[day]) evs[day] = []; evs[day].push(ev); };
         d.bills.forEach(b => addE(clampD(ym, Number(b.dueDate.slice(8,10))), { title: b.title, sub: "Fatura", color: "#2563EB", amt: -b.total }));
         d.loanItems.forEach(l => addE(clampD(ym, Number(l.dueDate.slice(8,10))), { title: l.title, sub: "Kredi Taksiti", color: "#F97316", amt: -l.amount }));
-        db.banks.filter(b => b.type === "Kredi Kartı" && b.dueDay).forEach(b => addE(clampD(ym, b.dueDay), { title: `${b.nickname || b.name} Son Ödeme`, sub: "Kredi Kartı", color: b.color, amt: 0 }));
+        db.banks.filter(b => b.type === "Kredi Kartı" && b.dueDay).forEach(b => addE(clampD(ym, b.dueDay), { title: `${b.nickname || b.name} Son Ödeme`, sub: `Kredi Kartı • Asgari ${tl0(cardCalc(b, cardStatement(b.id, ym), 0).minPay)}`, color: b.color, amt: 0 }));
 
         const [py, pm] = ym.split("-").map(Number);
         const firstDay = (new Date(py, pm - 1, 1).getDay() + 6) % 7;
@@ -1645,6 +1766,30 @@
                   </div>
                 </div>`;
             }).join("")}
+          </div>
+
+          <!-- Kredi Kartı Oranları -->
+          <div class="card">
+            <div class="card-header"><h3 class="card-title">Kredi Kartı: Asgari Ödeme & Faiz</h3></div>
+            <div class="hint-box" style="margin-bottom:8px;">Varsayılanlar: BDDK asgari ödeme (karar 11605, 19.11.2026) ve TCMB azami faiz (Aralık 2026). Mevzuat veya bankanın uygulaması değişirse buradan güncelle. TCMB, kademe sınırlarını 1 Ocak 2027'de 40.000 / 200.000 TL yapacak.</div>
+            <label class="fl">Asgari Ödeme (kart limitine göre, dönem borcunun %'si)</label>
+            ${cardCfg().minTiers.map((t, i) => `
+              <div class="fr2">
+                <div class="fg"><label class="fl">${i < 2 ? `Limit ≤ (₺)` : `Limit bunun üstünde`}</label><input class="fi tabular" type="number" data-cr="min:${i}:limit" value="${t.limit == null ? "" : t.limit}" ${i === 2 ? `disabled placeholder="${cardCfg().minTiers[1].limit}+"` : ""}/></div>
+                <div class="fg"><label class="fl">Oran %</label><input class="fi tabular" type="number" step="0.1" data-cr="min:${i}:pct" value="${t.pct}"/></div>
+              </div>`).join("")}
+            <label class="fl" style="margin-top:6px;display:block;">Aylık Faiz (dönem borcuna göre)</label>
+            ${cardCfg().intTiers.map((t, i) => `
+              <div class="fr3">
+                <div class="fg"><label class="fl">${i < 2 ? `Borç ≤ (₺)` : `Borç üstü`}</label><input class="fi tabular" type="number" data-cr="int:${i}:limit" value="${t.limit == null ? "" : t.limit}" ${i === 2 ? `disabled placeholder="${cardCfg().intTiers[1].limit}+"` : ""}/></div>
+                <div class="fg"><label class="fl">Akdi %</label><input class="fi tabular" type="number" step="0.01" data-cr="int:${i}:akdi" value="${t.akdi}"/></div>
+                <div class="fg"><label class="fl">Gecikme %</label><input class="fi tabular" type="number" step="0.01" data-cr="int:${i}:gecikme" value="${t.gecikme}"/></div>
+              </div>`).join("")}
+            <div class="fg"><label class="fl">Faize eklenen vergi % (KKDF + BSMV)</label><input class="fi tabular" type="number" step="0.1" data-cr="tax" value="${cardCfg().taxPct}"/></div>
+            <div class="fr2">
+              <button class="btn btn-secondary" id="btnCardRatesReset">Varsayılana Dön</button>
+              <button class="btn btn-primary" id="btnCardRatesSave">Oranları Kaydet</button>
+            </div>
           </div>
 
           <!-- Varsayılan Fatura Birim Fiyatları -->
@@ -2202,6 +2347,7 @@
             <div class="fg"><label class="fl">Hesap Kesim Günü</label><input class="fi tabular" type="number" min="1" max="31" id="bkm_cut" value="${existing&&existing.cutDay?existing.cutDay:25}" /></div>
             <div class="fg"><label class="fl">Son Ödeme Günü</label><input class="fi tabular" type="number" min="1" max="31" id="bkm_due" value="${existing&&existing.dueDay?existing.dueDay:5}" /></div>
           </div>
+          <div class="fg" id="bkm_limitwrap"><label class="fl">Kart Limiti (₺) — asgari ödeme oranını belirler</label><input class="fi tabular" type="number" id="bkm_limit" value="${existing&&existing.limit?existing.limit:""}" placeholder="Örn: 80000" /></div>
           <div class="fg"><label class="fl">Renk</label>
             <div class="swatch-row">${CAT_COLORS.map(c => `<div class="swatch ${c===color?"active":""}" data-bkc="${c}" style="background:${c};"></div>`).join("")}</div>
           </div>
@@ -2214,7 +2360,7 @@
           color = sw.dataset.bkc;
           document.querySelectorAll("[data-bkc]").forEach(x => x.classList.toggle("active", x === sw));
         });
-        const updDates = () => { document.getElementById("bkm_dates").style.display = document.getElementById("bkm_type").value === "Kredi Kartı" ? "grid" : "none"; };
+        const updDates = () => { const isCC = document.getElementById("bkm_type").value === "Kredi Kartı"; document.getElementById("bkm_dates").style.display = isCC ? "grid" : "none"; document.getElementById("bkm_limitwrap").style.display = isCC ? "block" : "none"; };
         document.getElementById("bkm_type").onchange = updDates;
         updDates();
         document.getElementById("bkm_c").onclick = closeSheet;
@@ -2227,7 +2373,8 @@
             nickname: document.getElementById("bkm_nick").value.trim(),
             type, color, mono: monoOf(name),
             cutDay: type === "Kredi Kartı" ? Number(document.getElementById("bkm_cut").value) || 25 : null,
-            dueDay: type === "Kredi Kartı" ? Number(document.getElementById("bkm_due").value) || 5 : null
+            dueDay: type === "Kredi Kartı" ? Number(document.getElementById("bkm_due").value) || 5 : null,
+            limit: type === "Kredi Kartı" ? Math.max(0, n(document.getElementById("bkm_limit").value)) : 0
           };
           if (existing) { const idx = db.banks.findIndex(b => b.id === existing.id); if (idx >= 0) db.banks[idx] = payload; }
           else db.banks.push(payload);
@@ -2446,6 +2593,28 @@
           }
         }));
 
+        document.querySelectorAll("[data-cp-st]").forEach(el => el.oninput = () => updateCardPay(el.dataset.cpSt));
+        document.querySelectorAll("[data-cp-pay]").forEach(el => el.oninput = () => updateCardPay(el.dataset.cpPay));
+        document.querySelectorAll("[data-cp-q]").forEach(b => b.onclick = () => { const [id, q] = b.dataset.cpQ.split(":"); updateCardPay(id, q); });
+        const crSave = document.getElementById("btnCardRatesSave");
+        if (crSave) crSave.onclick = () => {
+          const c = cardCfg();
+          const v = (k) => document.querySelector(`[data-cr="${k}"]`);
+          for (let i = 0; i < 3; i++) {
+            c.minTiers[i].pct = Math.min(100, Math.max(0, n(v(`min:${i}:pct`).value, c.minTiers[i].pct)));
+            c.intTiers[i].akdi = Math.max(0, n(v(`int:${i}:akdi`).value, c.intTiers[i].akdi));
+            c.intTiers[i].gecikme = Math.max(0, n(v(`int:${i}:gecikme`).value, c.intTiers[i].gecikme));
+            if (i < 2) {
+              c.minTiers[i].limit = Math.max(0, n(v(`min:${i}:limit`).value, c.minTiers[i].limit));
+              c.intTiers[i].limit = Math.max(0, n(v(`int:${i}:limit`).value, c.intTiers[i].limit));
+            }
+          }
+          if (c.minTiers[0].limit > c.minTiers[1].limit || c.intTiers[0].limit > c.intTiers[1].limit) return toast("Kademe sınırları küçükten büyüğe olmalı");
+          c.taxPct = Math.max(0, n(v("tax").value, c.taxPct));
+          saveDB(); toast("Kart oranları kaydedildi"); render();
+        };
+        const crReset = document.getElementById("btnCardRatesReset");
+        if (crReset) crReset.onclick = () => confirmSheet("Varsayılan Oranlar", "Asgari ödeme ve faiz oranları varsayılan değerlere döndürülsün mü?", () => { db.settings.cardRates = defaultCardRates(); saveDB(); toast("Varsayılan oranlar yüklendi"); render(); });
         const sr = document.getElementById("btnSaveRates");
         if (sr) sr.onclick = () => {
           const r = db.settings.rates;
