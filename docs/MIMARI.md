@@ -1,37 +1,23 @@
-# Mimari Notları
+# Mimari notları
 
-## 1. Model
+## Veri modeli
 
-| Model | Boyut (Q4_K_M) | RAM | Not |
-|---|---|---|---|
-| Qwen3 1.7B | ~1.1 GB | 4 GB+ | Hızlı, Türkçe orta |
-| Qwen3 4B | ~2.5 GB | 8 GB+ | Önerilen denge |
-| Gemma 3n E4B | ~3 GB | 8 GB+ | Türkçe iyi |
+- `PlanItem`: ad, not, kategori, dönem (WEEKLY/MONTHLY/LONG_TERM), öncelik, tahmini birim fiyat, adet,
+  `recurring`, `boughtPeriodKey`.
+- `Purchase`: "alındı" işaretlenince oluşan harcama kaydı (ödenen tutar, tarih, dönem anahtarı).
+- Dönem anahtarı: hafta için `2026-W52`, ay için `2026-12`, uzun vade için `all`.
+  Tekrarlayan bir kalem, `boughtPeriodKey` bugünkü anahtara eşitse "alındı" sayılır; yeni dönemde
+  kendiliğinden "alınmadı"ya döner (sıfırlama işi gerekmez).
+- Tek seferlik bir kalem önceki bir dönemde alındıysa listeden kalkar, harcama geçmişinde kalır.
 
-Model ilk açılışta Hugging Face'ten indirilir (anahtarsız) ve uygulama dizininde tutulur.
+## Bütçe hesabı (dönem başına)
 
-## 2. Araç çağırma
+- Harcanan = bu dönem anahtarına ait `Purchase` toplamı
+- Alınacak = listede görünen, alınmamış kalemlerin tahmini toplamı
+- Beklenen = Harcanan + Alınacak; Kalan = Bütçe − Beklenen
 
-Sistem prompt'u modele şu formatı öğretir:
+## Yeni modül eklemek
 
-```
-<tool>search: sorgu metni</tool>
-```
-
-`ToolRouter` bu etiketi yakalar, aramayı çalıştırır, sonuçları
-`<tool_result>...</tool_result>` olarak sohbete ekler ve modeli tekrar çalıştırır.
-
-## 3. Web arama (API key'siz)
-
-1. **SearXNG** — `http://<pc-ip>:8080/search?q=...&format=json`
-   (PC'de Docker ile; dışarıdan erişim için Tailscale)
-2. **DuckDuckGo HTML** — `https://html.duckduckgo.com/html/?q=...` parse edilir (kırılgan)
-3. **Wikipedia** — `https://tr.wikipedia.org/w/api.php?action=query&list=search...`
-
-Sonuç sayfalarının metni Jsoup ile çekilip kısaltılır, modele bağlam olarak verilir.
-
-## 4. Raporlama
-
-- Her sohbet `Conversation` + `Message` tablolarında
-- Rapor: seçilen tarih aralığındaki mesajlar modele parça parça özetletilir (map-reduce)
-- Çıktı: Markdown, PDF (`android.graphics.pdf.PdfDocument`)
+1. `data/` altına entity + DAO, `AppDatabase` sürümünü artır ve **Migration** yaz (veri kaybı olmasın).
+2. `AppGraph`'a repository ekle.
+3. `MainActivity` içindeki `Tab` enum'una sekme ekle.

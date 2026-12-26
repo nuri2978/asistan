@@ -1,69 +1,79 @@
 package com.nuri.asistan
 
-import android.os.Build
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
-import androidx.compose.foundation.isSystemInDarkTheme
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.darkColorScheme
-import androidx.compose.material3.dynamicDarkColorScheme
-import androidx.compose.material3.dynamicLightColorScheme
-import androidx.compose.material3.lightColorScheme
+import androidx.compose.foundation.layout.consumeWindowInsets
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Home
+import androidx.compose.material.icons.filled.ReceiptLong
+import androidx.compose.material.icons.filled.ShoppingBag
+import androidx.compose.material.icons.outlined.Home
+import androidx.compose.material.icons.outlined.ReceiptLong
+import androidx.compose.material.icons.outlined.ShoppingBag
+import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
-import com.nuri.asistan.ui.ChatScreen
-import com.nuri.asistan.ui.ChatViewModel
-import com.nuri.asistan.ui.EngineStatus
-import com.nuri.asistan.ui.MemoryScreen
-import com.nuri.asistan.ui.ReportsScreen
-import com.nuri.asistan.ui.ReportsViewModel
-import com.nuri.asistan.ui.ModelsScreen
-import com.nuri.asistan.ui.SettingsScreen
+import com.nuri.asistan.data.Period
+import com.nuri.asistan.ui.history.HistoryScreen
+import com.nuri.asistan.ui.home.HomeScreen
+import com.nuri.asistan.ui.plan.PlanScreen
+import com.nuri.asistan.ui.plan.PlanViewModel
+import com.nuri.asistan.ui.theme.AsistanTheme
 
-private enum class Screen { CHAT, MODELS, SETTINGS, REPORTS, MEMORY }
+/** Alt menü sekmeleri. Yeni modüller (notlar, hatırlatıcılar…) buraya eklenecek. */
+private enum class Tab(val label: String, val selected: ImageVector, val unselected: ImageVector) {
+    HOME("Ana Sayfa", Icons.Filled.Home, Icons.Outlined.Home),
+    PLAN("Alınacaklar", Icons.Filled.ShoppingBag, Icons.Outlined.ShoppingBag),
+    HISTORY("Harcamalar", Icons.Filled.ReceiptLong, Icons.Outlined.ReceiptLong),
+}
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         setContent {
-            val ctx = LocalContext.current
-            val dark = isSystemInDarkTheme()
-            val colors = when {
-                Build.VERSION.SDK_INT >= 31 -> if (dark) dynamicDarkColorScheme(ctx) else dynamicLightColorScheme(ctx)
-                dark -> darkColorScheme()
-                else -> lightColorScheme()
-            }
-            MaterialTheme(colorScheme = colors) {
-                val vm: ChatViewModel = viewModel()
-                val reportsVm: ReportsViewModel = viewModel()
-                var screen by rememberSaveable { mutableStateOf(Screen.CHAT) }
-                BackHandler(enabled = screen != Screen.CHAT) { screen = Screen.CHAT }
-                when (screen) {
-                    Screen.CHAT -> ChatScreen(
-                        vm,
-                        onOpenModels = { screen = Screen.MODELS },
-                        onOpenSettings = { screen = Screen.SETTINGS },
-                        onOpenReports = { screen = Screen.REPORTS },
-                        onOpenMemory = { screen = Screen.MEMORY },
-                    )
-                    Screen.REPORTS -> ReportsScreen(
-                        reportsVm,
-                        modelReady = vm.engineStatus.collectAsState().value is EngineStatus.Ready,
-                        onBack = { screen = Screen.CHAT },
-                    )
-                    Screen.MEMORY -> MemoryScreen(reportsVm, onBack = { screen = Screen.CHAT })
-                    Screen.MODELS -> ModelsScreen(vm, onBack = { screen = Screen.CHAT })
-                    Screen.SETTINGS -> SettingsScreen(
-                        AppGraph.get(ctx).settings,
-                        onBack = { screen = Screen.CHAT },
-                        onModelParamsChanged = { vm.reloadModel(force = true) },
-                    )
+            AsistanTheme {
+                val vm: PlanViewModel = viewModel()
+                val state by vm.state.collectAsStateWithLifecycle()
+                var tab by rememberSaveable { mutableStateOf(Tab.HOME) }
+                var period by rememberSaveable { mutableStateOf(Period.WEEKLY) }
+
+                BackHandler(enabled = tab != Tab.HOME) { tab = Tab.HOME }
+
+                Scaffold(
+                    bottomBar = {
+                        NavigationBar {
+                            Tab.entries.forEach { t ->
+                                NavigationBarItem(
+                                    selected = tab == t,
+                                    onClick = { tab = t },
+                                    icon = { Icon(if (tab == t) t.selected else t.unselected, null) },
+                                    label = { Text(t.label) },
+                                )
+                            }
+                        }
+                    },
+                ) { pad ->
+                    Surface(Modifier.fillMaxSize().padding(pad).consumeWindowInsets(pad)) {
+                        when (tab) {
+                            Tab.HOME -> HomeScreen(
+                                state,
+                                onOpenPeriod = { period = it; tab = Tab.PLAN },
+                                onSetBudget = vm::setBudget,
+                            )
+                            Tab.PLAN -> PlanScreen(state, period, onPeriodChange = { period = it }, vm = vm)
+                            Tab.HISTORY -> HistoryScreen(state, onDelete = vm::deletePurchase)
+                        }
+                    }
                 }
             }
         }

@@ -1,40 +1,29 @@
-# Offline AI Asistan
+# Asistan
 
-Telefonda çalışan, API key gerektirmeyen kişisel yapay zeka asistanı (Android / Kotlin / Jetpack Compose).
+Kişisel planlayıcı uygulaması (Android / Kotlin / Jetpack Compose). Zamanla yeni modüllerle genişletilecek.
+Tüm veriler sadece telefonda saklanır; internet izni yoktur.
 
-## Özellikler (hedef)
+## Modüller
 
-- **On-device LLM** — llama.cpp ile GGUF model (Qwen3 / Gemma 3n, Q4), internetsiz sohbet
-- **API key'siz web arama** — SearXNG (kendi PC'nde), DuckDuckGo HTML veya Wikipedia API
-- **Araç kullanımı** — model gerekirse `search(...)` çağırır, sonuçları okuyup özetler
-- **Sohbet kayıt ve raporlama** — Room/SQLite; günlük/haftalık özet, Markdown/PDF dışa aktarım
-- **Gizlilik** — sohbetler cihazdan çıkmaz (arama sorguları hariç)
+### Alınacaklar (v0.3)
+Market listesi değil; kısa ve uzun vadeli alım planı:
+
+- **Haftalık / Aylık / Uzun vadeli** sekmeler
+- Her kalem için tahmini fiyat, adet, kategori, öncelik, not
+- **Tekrarlayan kalemler**: her hafta/ay yeniden listeye gelir (aidat, abonelik, düzenli ihtiyaç)
+- **Tahmini bütçe**: her dönem için bütçe girilir; harcanan + alınacak toplamı bütçeyle karşılaştırılır, aşımda uyarır
+- "Alındı" işaretlerken ödenen gerçek tutar sorulur → **Harcamalar** ekranında aylık toplam ve kategori dağılımı
 
 ## Mimari
 
 ```
-UI (Compose)
-  └─ ChatViewModel
-       ├─ LlmEngine        (llm/)     → llama.cpp JNI, GGUF model
-       ├─ ToolRouter       (llm/)     → model çıktısındaki araç çağrılarını yakalar
-       ├─ SearchProvider   (search/)  → SearXNG | DuckDuckGo | Wikipedia
-       ├─ ChatRepository   (data/)    → Room: Conversation, Message
-       └─ ReportGenerator  (report/)  → özet + Markdown/PDF
+MainActivity (alt menü: Ana Sayfa · Alınacaklar · Harcamalar)
+  └─ PlanViewModel            (ui/plan)   → dönem özetleri (bütçe, harcanan, alınacak)
+       ├─ PlanRepository      (data)      → Room: PlanItem, Purchase
+       └─ BudgetStore         (data)      → dönem bütçeleri (SharedPreferences)
 ```
 
-## Yol haritası
+## İndirme
 
-- [x] Proje iskeleti
-- [ ] llama.cpp Android JNI entegrasyonu + model indirme ekranı
-- [ ] Sohbet ekranı (streaming token)
-- [ ] Room veritabanı
-- [ ] Web arama sağlayıcıları + araç çağırma
-- [ ] Raporlama ve dışa aktarım
-- [ ] Ayarlar (model seçimi, SearXNG adresi, sıcaklık vb.)
-
-## Gereksinimler
-
-- Android 10+ (API 29), 8 GB+ RAM önerilir
-- Android Studio (Ladybug veya üstü), NDK + CMake
-
-Ayrıntılar: [docs/MIMARI.md](docs/MIMARI.md)
+Her push'ta GitHub Actions debug APK derler:
+https://github.com/nuri2978/asistan/releases/latest/download/asistan-debug.apk
